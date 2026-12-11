@@ -795,7 +795,7 @@ html:not(.is-loading) .nav { transform: none; }
 .foot__front { z-index: 3; }
 .foot__stems { position: absolute; inset: 0; width: 100%; height: 100%; }
 .foot__glow { position: absolute; filter: blur(64px) saturate(1.6); opacity: 0; }
-.foot__base { position: relative; z-index: 5; margin-top: auto; padding-top: 44px !important; background: linear-gradient(to top, var(--bg) 55%, transparent); display: flex; justify-content: space-between; align-items: baseline; gap: 6px 40px; padding: 14px var(--pad) var(--pad); }
+.foot__base { position: relative; z-index: 5; margin-top: auto; text-shadow: 0 0 12px var(--bg), 0 0 4px var(--bg);   /* readable over the flowers without a band that cuts them off */ display: flex; justify-content: space-between; align-items: baseline; gap: 6px 40px; padding: 14px var(--pad) var(--pad); }
 .foot__base .contact__legal { text-align: right; max-width: 62em; }
 .foot__base > :first-child { white-space: nowrap; }
 @media (max-width: 960px) {

@@ -805,9 +805,9 @@ const MEADOW = [
   { src: "lotus",         x: 0.37, y: 0.4,  size: 0.66, bend: -0.4, back: true },
   { src: "magnolia",      x: 0.63, y: 0.52, size: 0.74, bend: 0.35, back: true },
   { src: "violet-lily",   x: 0.88, y: 0.42, size: 0.7,  bend: -0.4, back: true },
-  { src: "chrysanthemum", x: 0.25, y: 0.8,  size: 0.46, bend: 0.4 },
-  { src: "dahlia",        x: 0.5,  y: 0.84, size: 0.4,  bend: -0.3 },
-  { src: "waterlily",     x: 0.77, y: 0.82, size: 0.42, bend: 0.35 },
+  { src: "chrysanthemum", x: 0.25, y: 0.68, size: 0.46, bend: 0.4 },
+  { src: "dahlia",        x: 0.5,  y: 0.72, size: 0.4,  bend: -0.3 },
+  { src: "waterlily",     x: 0.77, y: 0.7,  size: 0.42, bend: 0.35 },
 ];
 const MEADOW_SMALL = [0, 1, 3, 4, 6]; // phones: fewer, so each one is still large
 const meadow = { el: $("[data-meadow]"), fls: [], ready: false, visible: false, t0: Infinity, done: false, grass: [] };
