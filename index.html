@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=42">
+  <link rel="stylesheet" href="styles.css?v=51">
 </head>
 <body>
 
@@ -72,7 +72,7 @@
     <section class="work" id="work">
       <div class="work__head mono">
         <p class="label" data-reveal>(02) Selected work</p>
-        <p class="label" data-reveal style="--d:1">Concept projects, 2026</p>
+        <p class="label" data-reveal style="--d:1">Concept project, 2026</p>
       </div>
       <div class="work__body">
         <ul class="rows" data-rows></ul>
@@ -91,7 +91,7 @@
         </aside>
         <div class="bq__note" aria-hidden="true">
           <p class="bq__blurb" data-stage="blurb"></p>
-          <p class="mono stage__hint">Pick a flower to open the project</p>
+          <p class="mono stage__hint">One flower holds a project so far. Pick it to open</p>
         </div>
         </div>
       </div>
@@ -100,7 +100,7 @@
     <div class="seam" aria-hidden="true"><pre class="seam__stem"></pre></div>
 
     <!-- Practice -->
-    <section class="practice">
+    <section class="practice" id="practice">
       <div class="practice__side">
         <p class="label mono" data-reveal>(03) Practice</p>
         
@@ -141,20 +141,52 @@
     <div class="seam" aria-hidden="true"><pre class="seam__stem"></pre></div>
 
     <footer class="contact" id="contact">
-      <p class="label mono" data-reveal>(04) Contact</p>
-      <a class="display contact__title" href="mailto:silencedakira@gmail.com" data-kinetic data-cursor="link" aria-label="Let's talk">
-        <span class="line"><span class="line__inner">Let’s talk</span></span>
-      </a>
-      <div class="contact__foot mono">
-        <a class="roll" href="mailto:silencedakira@gmail.com" data-t="silencedakira@gmail.com" data-magnetic><span>silencedakira@gmail.com</span></a>
-        <nav class="contact__social" aria-label="Social">
-          <a class="roll" href="#" data-t="Instagram" data-magnetic><span>Instagram</span></a>
-          <a class="roll" href="#" data-t="Twitter" data-magnetic><span>Twitter</span></a>
-          <a class="roll" href="#" data-t="LinkedIn" data-magnetic><span>LinkedIn</span></a>
+      <div class="foot__top">
+        <div class="foot__brand">
+          <p class="label mono" data-reveal>(04) Contact</p>
+          <a class="display contact__title" href="mailto:silencedakira@gmail.com" data-kinetic data-cursor="link" aria-label="Let's talk">
+            <span class="line"><span class="line__inner">Let’s talk</span></span>
+          </a>
+          <p class="foot__line" data-reveal>Have a business that needs a website? Tell me what it does and who it’s for.</p>
+          <a class="roll mono foot__mail" href="mailto:silencedakira@gmail.com" data-t="silencedakira@gmail.com" data-magnetic data-reveal style="--d:1"><span>silencedakira@gmail.com</span></a>
+        </div>
+        <nav class="foot__cols" aria-label="Footer">
+          <div data-reveal>
+            <p class="foot__h mono">Site</p>
+            <ul>
+              <li><a class="roll" href="#work" data-t="Work"><span>Work</span></a></li>
+              <li><a class="roll" href="#about" data-t="About"><span>About</span></a></li>
+              <li><a class="roll" href="#practice" data-t="Practice"><span>Practice</span></a></li>
+              <li><a class="roll" href="#top" data-t="Back to top ↑"><span>Back to top ↑</span></a></li>
+            </ul>
+          </div>
+          <div data-reveal style="--d:1">
+            <p class="foot__h mono">Websites</p>
+            <ul>
+              <li><a class="roll" href="#practice" data-t="Landing pages"><span>Landing pages</span></a></li>
+              <li><a class="roll" href="#practice" data-t="Small business sites"><span>Small business sites</span></a></li>
+              <li><a class="roll" href="#practice" data-t="Portfolio sites"><span>Portfolio sites</span></a></li>
+            </ul>
+          </div>
+          <div data-reveal style="--d:2">
+            <p class="foot__h mono">Elsewhere</p>
+            <ul>
+              <li><a class="roll" href="https://www.instagram.com/u.akira_/" target="_blank" rel="noopener" data-t="Instagram"><span>Instagram</span></a></li>
+              <li><a class="roll" href="https://x.com/akira_uriel_" target="_blank" rel="noopener" data-t="X (Twitter)"><span>X (Twitter)</span></a></li>
+            </ul>
+          </div>
         </nav>
-        <a class="roll" href="#top" data-t="Back to top ↑" data-magnetic><span>Back to top ↑</span></a>
       </div>
-      <p class="contact__legal mono">© 2026 Akira Uriel. Set in Bricolage Grotesque &amp; DM Mono. Flower photographs via Wikimedia Commons: red spider lily by Jim Evans (CC BY-SA 4.0), others CC0.</p>
+      <!-- A meadow at the foot of the page: large ASCII flowers growing up from the ground -->
+      <div class="foot__scene" data-meadow aria-hidden="true">
+        <div class="foot__layer foot__glows"></div>
+        <div class="foot__layer foot__back"><canvas class="foot__stems"></canvas></div>
+        <div class="foot__layer foot__front"><canvas class="foot__stems"></canvas></div>
+      </div>
+      <div class="foot__base mono">
+        <p>© 2026 Akira Uriel</p>
+        <p class="contact__legal">Set in Bricolage Grotesque &amp; DM Mono. Flower photographs via Wikimedia Commons: red spider lily by Jim Evans (CC BY-SA 4.0), others CC0.</p>
+      </div>
     </footer>
   </main>
 
@@ -180,6 +212,6 @@
     </div>
   </div>
 
-  <script src="main.js?v=42"></script>
+  <script src="main.js?v=51"></script>
 </body>
 </html>

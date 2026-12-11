@@ -17,29 +17,9 @@ const site = (bg, ink, body, a, b) =>
 
 const projects = [
   {
-    title: "Halde", kind: "Small business site", year: "2026", client: "Concept project", role: "Web design",
-    blurb: "A website for a two-person ceramics studio. Three things up front: what they make, when the next kiln opening is, and how to order.",
-    poster: site("#e6dfd0", "#161514", `<circle cx="206" cy="176" r="62" fill="#b8402a"/><rect x="36" y="100" width="96" height="11" fill="#161514"/><rect x="36" y="119" width="64" height="11" fill="#161514"/><rect x="36" y="148" width="54" height="16" rx="8" fill="#161514"/>${range(3, i => `<rect x="${36 + i * 78}" y="268" width="66" height="66" fill="none" stroke="#161514" stroke-width="2"/>`)}`, "HALDE CERAMICS", "WEBSITE — 2026"),
-  },
-  {
-    title: "Nocturne", kind: "Landing page", year: "2026", client: "Concept project", role: "Web design",
-    blurb: "A one-page site for a three-night festival of type and sound. The line-up, the dates and a ticket button, and nothing else.",
-    poster: site("#0f0f10", "#d7ff3a", `${range(5, i => { const r = 40 + i * 22; return `<path d="M${150 - r} 350 A${r} ${r} 0 0 1 ${150 + r} 350" fill="none" stroke="#d7ff3a" stroke-width="${9 - i}"/>`; })}<rect x="36" y="94" width="78" height="20" rx="10" fill="#d7ff3a"/>`, "NOCTURNE TYPE FESTIVAL", "LANDING PAGE — 2026"),
-  },
-  {
-    title: "Ninho", kind: "Social media", year: "2026", client: "Concept project", role: "Instagram posts, templates",
-    blurb: "A month of Instagram posts for a neighbourhood coffee shop. One grid and three kinds of post: the daily special, the story behind a bean, and the week's opening hours.",
-    poster: svg("#2a1a12", `${range(9, i => { const x = 24 + (i % 3) * 88, y = 78 + Math.floor(i / 3) * 88, fill = ["#efe2cf", "#c8623a", "#3d2619"][(i * 2) % 3], ink = fill === "#efe2cf" ? "#2a1a12" : "#efe2cf"; return `<rect x="${x}" y="${y}" width="76" height="76" rx="6" fill="${fill}"/>` + (i % 3 === 0 ? `<circle cx="${x + 38}" cy="${y + 38}" r="19" fill="none" stroke="${ink}" stroke-width="5"/><circle cx="${x + 38}" cy="${y + 38}" r="8" fill="${ink}"/>` : i % 3 === 1 ? `<rect x="${x + 14}" y="${y + 22}" width="48" height="6" fill="${ink}"/><rect x="${x + 14}" y="${y + 36}" width="34" height="6" fill="${ink}"/><rect x="${x + 14}" y="${y + 50}" width="42" height="6" fill="${ink}"/>` : `<path d="M${x + 18} ${y + 54} Q${x + 38} ${y + 10} ${x + 58} ${y + 54}" fill="none" stroke="${ink}" stroke-width="5"/>`); })}${cap("#efe2cf", "NINHO COFFEE", "INSTAGRAM — 2026")}`),
-  },
-  {
-    title: "Paper Weather", kind: "Journal site", year: "2026", client: "Concept project", role: "Web design",
-    blurb: "An online journal that reports the weather a month late. A plain list of entries, with one large halftone image at the top of each.",
-    poster: site("#ff5a2b", "#1a0e0a", `${range(40, i => { const x = i % 10, y = Math.floor(i / 10); return `<circle cx="${45 + x * 23.4}" cy="${98 + y * 21}" r="${(2.5 + 6.5 * Math.abs(Math.sin(x * 0.7 + y * 0.6))).toFixed(1)}" fill="#1a0e0a"/>`; })}${[150, 110, 170, 90].map((w, i) => `<rect x="36" y="${214 + i * 30}" width="${w}" height="8" fill="#1a0e0a"/><rect x="232" y="${214 + i * 30}" width="32" height="8" fill="#1a0e0a"/>`).join("")}`, "PAPER WEATHER", "JOURNAL SITE — 2026"),
-  },
-  {
-    title: "Oru", kind: "Online shop", year: "2026", client: "Concept project", role: "Web design",
-    blurb: "A small online shop for a tea importer. Four teas on the first screen, each one two clicks from the basket.",
-    poster: site("#1c3a2e", "#f9d7e0", `${range(4, i => { const x = 36 + (i % 2) * 120, y = 94 + Math.floor(i / 2) * 126; return `<rect x="${x}" y="${y}" width="108" height="112" fill="none" stroke="#f9d7e0" stroke-width="2"/><polygon points="${x + 24},${y + 78} ${x + 54},${y + 22} ${x + 54},${y + 78}" fill="#f4b6c8"/><polygon points="${x + 54},${y + 78} ${x + 54},${y + 22} ${x + 84},${y + 78}" fill="#f9d7e0"/><rect x="${x + 24}" y="${y + 90}" width="46" height="6" fill="#f9d7e0"/>`; })}`, "ORU TEA", "ONLINE SHOP — 2026"),
+    title: "Sala Escura", kind: "Small business site", year: "2026", client: "Concept project", role: "Web design",
+    blurb: "A website for a small portrait and product photography studio. The work shown large first, then the three things clients ask: what a session costs, what the studio looks like, and how to book a date.",
+    poster: site("#e9e4dc", "#141312", `<rect x="36" y="92" width="228" height="150" fill="#141312"/><circle cx="214" cy="128" r="16" fill="#e9e4dc"/><path d="M36 242 L104 172 L150 212 L190 180 L264 242 Z" fill="#7a736a"/>${range(4, i => `<rect x="${36 + i * 58}" y="254" width="50" height="50" fill="${["#141312", "#7a736a", "#b5aea3", "#141312"][i]}"/>`)}<rect x="36" y="318" width="96" height="10" fill="#141312"/><rect x="186" y="314" width="78" height="18" rx="9" fill="#c8623a"/>`, "SALA ESCURA — STUDIO", "PHOTOGRAPHY — 2026"),
   },
 ];
 
@@ -196,9 +176,10 @@ function fillCase(i) {
   cs.kind.textContent = `Specimen ${pad(i + 1)} — ${p.kind}, concept`;
   cs.title.textContent = p.title;
   cs.blurb.textContent = p.blurb;
-  cs.meta.innerHTML = `<dt>Type</dt><dd>${p.client}</dd><dt>Role</dt><dd>${p.role}</dd><dt>Year</dt><dd>${p.year}</dd><dt>Flower</dt><dd>${FLOWER_NAMES[BQ[i].src]}</dd>`;
+  cs.meta.innerHTML = `<dt>Type</dt><dd>${p.client}</dd><dt>Role</dt><dd>${p.role}</dd><dt>Year</dt><dd>${p.year}</dd><dt>Flower</dt><dd>${FLOWER_NAMES[bqSpec(i).src]}</dd>`;
   showCaseFlower(i, caseEl.classList.contains("is-open") ? 150 : 650);
   cs.nextTitle.textContent = next.title;
+  cs.next.hidden = projects.length < 2;
   renderStudy(p);
 }
 function openCase(i, from) {
@@ -236,7 +217,7 @@ cs.next.addEventListener("click", () => {
 addEventListener("keydown", e => {
   if (e.key === "Escape") closeCase();
   if (e.key === "Tab" && caseEl.classList.contains("is-open")) { // keep focus inside the dialog
-    const f = [cs.close, cs.next];
+    const f = [cs.close, cs.next].filter(el => !el.hidden);
     const idx = f.indexOf(document.activeElement);
     e.preventDefault();
     f[(idx + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
@@ -250,28 +231,7 @@ addEventListener("keydown", e => {
      post-01.jpg ... post-09.jpg          the grid
    A slot with no file yet shows a marked placeholder, so nothing needs editing
    here when the images arrive: drop the files in and reload. */
-const STUDIES = {
-  Ninho: {
-    slug: "ninho",
-    brief: "A brief I set myself. A small neighbourhood coffee shop wants its Instagram to look like one place, not thirty unrelated posts. One month of content, made so the owner can keep it going without a designer.",
-    idea: "Three kinds of post, one grid, so the feed reads as a single shop window.",
-    typesTitle: "Three kinds of post",
-    types: [
-      { name: "Daily special", note: "One drink, one price, one line. The cup is always seen from above, so every special sits inside the same circle." },
-      { name: "Bean story", note: "Where a coffee comes from, in three short lines on a plain tile. No photo needed, so it can go out on a slow day." },
-      { name: "Opening hours", note: "Posted every Monday. The layout never changes; only the hours do." },
-    ],
-    gridTitle: "The month as a grid",
-    grid: 9,
-    decisions: [
-      { t: "Type", d: "One typeface in two weights. Headlines are large enough to read in the grid view, before a post is opened." },
-      { t: "Colour", d: "Cream, terracotta and coffee brown. Each kind of post owns one background, so you know what it is before you read it." },
-      { t: "Grid", d: "The three kinds rotate in a fixed order. Seen as a profile, the colours fall into diagonal stripes." },
-      { t: "Templates", d: "Every layout is a template with locked margins and one editable text block. A new post takes minutes." },
-    ],
-    next: "Run the templates for a real month, add a story format for the same three kinds of post, and see which kind gets saved most.",
-  },
-};
+const STUDIES = {};
 const studyEl = document.createElement("div");
 studyEl.className = "study";
 caseEl.append(studyEl);
@@ -300,8 +260,8 @@ function renderStudy(p) {
     </section>
     <section class="study__row" data-sr><p class="label mono">(05) Decisions</p><dl class="study__notes">${st.decisions.map(d => `<div><dt class="mono">${d.t}</dt><dd>${d.d}</dd></div>`).join("")}</dl></section>
     <section class="study__row" data-sr><p class="label mono">(06) Next</p><p class="study__text">${st.next}</p></section>
-    <button class="case__next study__next" data-sr><span class="mono">Next flower</span><strong>${next.title}</strong></button>`;
-  $(".study__next", studyEl).addEventListener("click", () => cs.next.click());
+    ${projects.length > 1 ? "" : "<!--"}<button class="case__next study__next" data-sr><span class="mono">Next flower</span><strong>${next.title}</strong></button>${projects.length > 1 ? "" : "-->"}`;
+  $(".study__next", studyEl)?.addEventListener("click", () => cs.next.click());
   $$("[data-sr]", studyEl).forEach(el => (reduce ? el.classList.add("in") : studyIO.observe(el)));
 }
 
@@ -711,14 +671,14 @@ function tickBrush() {
     }
     if (moved) drawStems(performance.now());
   }
-  for (const f of [solo, plant, ...colBlooms]) {
+  for (const f of [plant, ...colBlooms]) {
     if (!f || !f.done) continue;
     const r = f.el.getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight) continue;
     if (f.ox === undefined) f.ox = f.oy = f.vx = f.vy = 0;
     if (!spring(f, (r.left + r.right) / 2 - f.ox, (r.top + r.bottom) / 2 - f.oy, Math.max(r.width, r.height) * 0.55, mvx, mvy, speed)) continue;
     f.el.style.translate = `${(f.ox * 0.6).toFixed(1)}px ${(f.oy * 0.6).toFixed(1)}px`;
-    f.el.style.rotate = (f.ox * (f === solo ? 0.08 : 0.3)).toFixed(2) + "deg";
+    f.el.style.rotate = (f.ox * 0.3).toFixed(2) + "deg";
   }
 }
 
@@ -835,51 +795,151 @@ function tickFrogs(now) {
   }
 }
 
-/* ---------- Contact: one large flower, light characters on the dark page ---------- */
-let solo;
-async function initSolo() {
-  const host = $(".contact");
-  let photo;
-  try { photo = await getPhoto("waterlily"); } catch { return; }
-  const f = (solo = { ...photo, ink: "#f1f1ee", invert: true, done: false, t0: Infinity });
-  f.el = document.createElement("div");
-  f.el.className = "contact__bloom";
-  f.el.setAttribute("aria-hidden", "true");
-  const sway = document.createElement("div");
-  sway.className = "bloom__sway";
-  f.glow = document.createElement("canvas");
-  f.glow.className = "bloom__glow";
-  f.glow.width = f.bw; f.glow.height = f.bh;
-  f.glow.getContext("2d").putImageData(f.crop, 0, 0);
-  f.canvas = document.createElement("canvas");
-  f.canvas.className = "bloom__ascii";
-  f.ctx = f.canvas.getContext("2d");
-  sway.append(f.glow, f.canvas);
-  f.el.append(sway);
-  host.prepend(f.el);
-  placeSolo();
-  if (reduce) { f.done = true; drawFlower(f, 1); f.glow.style.opacity = 0.4; f.el.style.scale = 1; return; }
-  new IntersectionObserver(([e], io) => {
-    if (e.isIntersecting) { f.t0 = performance.now() + 350; io.disconnect(); }
-  }, { threshold: 0.35 }).observe(host);
+/* ---------- Footer: a meadow of large ASCII flowers ----------
+   Big blossoms in a back row, smaller ones in front, all on stems that come up out of the ground.
+   x: where the blossom sits across the meadow (0 left, 1 right), y: how far down (0 top, 1 ground),
+   size: blossom size as a share of the meadow's height, bend: stem curve. */
+const MEADOW = [
+  { src: "waterlily",     x: 0.12, y: 0.5,  size: 0.78, bend: 0.4,  back: true },
+  { src: "lotus",         x: 0.37, y: 0.4,  size: 0.66, bend: -0.4, back: true },
+  { src: "magnolia",      x: 0.63, y: 0.52, size: 0.74, bend: 0.35, back: true },
+  { src: "violet-lily",   x: 0.88, y: 0.42, size: 0.7,  bend: -0.4, back: true },
+  { src: "chrysanthemum", x: 0.25, y: 0.8,  size: 0.46, bend: 0.4 },
+  { src: "dahlia",        x: 0.5,  y: 0.84, size: 0.4,  bend: -0.3 },
+  { src: "waterlily",     x: 0.77, y: 0.82, size: 0.42, bend: 0.35 },
+];
+const MEADOW_SMALL = [0, 1, 3, 4, 6]; // phones: fewer, so each one is still large
+const meadow = { el: $("[data-meadow]"), fls: [], ready: false, visible: false, t0: Infinity, done: false, grass: [] };
+async function initMeadow() {
+  const m = meadow;
+  if (!m.el) return;
+  m.cv = { back: $(".foot__back canvas", m.el), front: $(".foot__front canvas", m.el) };
+  m.cx = { back: m.cv.back.getContext("2d"), front: m.cv.front.getContext("2d") };
+  const specs = innerWidth < 760 ? MEADOW_SMALL.map(i => MEADOW[i]) : MEADOW;
+  try {
+    await Promise.all(specs.map(sp => getPhoto(sp.src)));
+    await document.fonts.load('400 10px "DM Mono"');
+  } catch { return; }
+  for (const spec of specs) {
+    const f = { ...(await getPhoto(spec.src)), spec, ink: inkNow(), invert: true, g: 0 };
+    f.el = document.createElement("div");
+    f.el.className = "bloom";
+    const sway = document.createElement("div");
+    sway.className = "bloom__sway";
+    sway.style.animationDuration = rand(7, 11).toFixed(1) + "s";
+    sway.style.animationDelay = -rand(0, 8).toFixed(1) + "s";
+    f.sway = sway;
+    f.canvas = document.createElement("canvas");
+    f.canvas.className = "bloom__ascii";
+    f.ctx = f.canvas.getContext("2d");
+    sway.append(f.canvas);
+    f.el.append(sway);
+    $(spec.back ? ".foot__back" : ".foot__front", m.el).append(f.el);
+    f.glow = document.createElement("canvas"); // its colour, blurred, behind everything
+    f.glow.className = "foot__glow";
+    f.glow.width = f.bw; f.glow.height = f.bh;
+    f.glow.getContext("2d").putImageData(f.crop, 0, 0);
+    $(".foot__glows", m.el).append(f.glow);
+    m.fls.push(f);
+  }
+  m.ready = true;
+  sizeMeadow();
+  if (reduce) { m.t0 = -Infinity; m.done = true; m.fls.forEach(f => { f.g = 1; drawFlower(f, 1); f.el.style.scale = 1; f.glow.style.opacity = 0.36; }); drawMeadowStems(performance.now()); return; }
+  new IntersectionObserver(([e]) => {
+    m.visible = e.isIntersecting;
+    if (e.isIntersecting && m.t0 === Infinity) {
+      const now = performance.now() + 250;
+      m.t0 = now;
+      // they come up from the middle outward
+      m.fls.forEach(f => { f.t0 = now + Math.abs(f.spec.x - 0.5) * 1400 + (f.spec.back ? 0 : 500) + rand(0, 200); f.stemDur = 700 + f.len * 1.6; });
+    }
+  }, { threshold: 0.2 }).observe(m.el);
 }
-function placeSolo() {
-  if (!solo) return;
-  const f = solo, w = Math.min(innerWidth * (innerWidth < 760 ? 0.82 : 0.44), 640);
-  f.w = w; f.h = w / f.aspect;
-  f.el.style.width = w.toFixed(1) + "px"; f.el.style.height = f.h.toFixed(1) + "px";
-  buildGrid(f, clamp(Math.round(w / 5), 30, 124));
-  f.canvas.width = Math.round(f.w * dpr); f.canvas.height = Math.round(f.h * dpr);
-  if (f.done) drawFlower(f, 1);
+function sizeMeadow() {
+  const m = meadow;
+  if (!m.ready) return;
+  const W = m.el.clientWidth, H = m.el.clientHeight;
+  for (const k of ["back", "front"]) { m.cv[k].width = Math.round(W * dpr); m.cv[k].height = Math.round(H * dpr); }
+  const unit = Math.min(H, W * (W < 760 ? 0.62 : 0.36)); // blossoms scale with the meadow, but never crowd a narrow screen
+  for (const f of m.fls) {
+    const s = f.spec, size = s.size * unit;
+    f.w = size * Math.sqrt(f.aspect); f.h = size / Math.sqrt(f.aspect);
+    f.cx = s.x * W; f.cy = s.y * H;
+    const tx = f.cx, ty = f.cy + f.h * 0.28, ax = f.cx - s.bend * f.w * 0.5, ay = H + 6;
+    const len = Math.max(10, ay - ty);
+    f.len = len;
+    f.geo = { ax, ay, tx, ty, mx: (ax + tx) / 2 + s.bend * len * 0.22, my: (ay + ty) / 2, dx: 0, dy: -1, len };
+    const left = f.cx - f.w / 2, top = f.cy - f.h / 2;
+    Object.assign(f.el.style, { left: left.toFixed(1) + "px", top: top.toFixed(1) + "px", width: f.w.toFixed(1) + "px", height: f.h.toFixed(1) + "px" });
+    f.el.style.transformOrigin = f.sway.style.transformOrigin = `${(tx - left).toFixed(1)}px ${(ty - top).toFixed(1)}px`;
+    f.el.style.rotate = (s.bend * 14).toFixed(1) + "deg";
+    const gw = f.w * 1.7, gh = f.h * 1.7;
+    Object.assign(f.glow.style, { left: (f.cx - gw / 2).toFixed(1) + "px", top: (f.cy - gh / 2).toFixed(1) + "px", width: gw.toFixed(1) + "px", height: gh.toFixed(1) + "px" });
+    buildGrid(f, clamp(Math.round(f.w / CELL), 22, 90));
+    f.canvas.width = Math.round(f.w * dpr); f.canvas.height = Math.round(f.h * dpr);
+    if (f.g > 0) drawFlower(f, f.g);
+    if (f.stemDur) f.stemDur = 700 + len * 1.6;
+  }
+  // a strip of grass along the ground
+  m.grass = [];
+  const tufts = ",.;:'`\"^", blades = "|/\\";
+  for (let x = 4; x < W; x += 5.2) {
+    m.grass.push({ x, y: H - 6, ch: tufts[Math.floor(Math.random() * tufts.length)], a: rand(0.35, 0.75) });
+    if (Math.random() < 0.35) m.grass.push({ x: x + rand(-2, 2), y: H - 15, ch: blades[Math.floor(Math.random() * 3)], a: rand(0.3, 0.6) });
+    if (Math.random() < 0.08) m.grass.push({ x: x + rand(-2, 2), y: H - 24, ch: blades[Math.floor(Math.random() * 3)], a: rand(0.25, 0.5) });
+  }
+  drawMeadowStems(performance.now());
 }
-function tickSolo(now) {
-  const f = solo;
-  if (!f || f.done || now < f.t0) return;
-  const p = clamp((now - f.t0) / 3400), g = 1 - Math.pow(1 - p, 3);
-  drawFlower(f, p >= 1 ? 1 : g);
-  f.el.style.scale = (0.7 + 0.3 * g).toFixed(3);
-  f.glow.style.opacity = (0.42 * g * g).toFixed(3);
-  if (p >= 1) f.done = true;
+function drawMeadowStems(now) {
+  const m = meadow;
+  for (const k of ["back", "front"]) {
+    const cx = m.cx[k];
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cx.clearRect(0, 0, m.el.clientWidth, m.el.clientHeight);
+    cx.font = '400 8px "DM Mono", monospace';
+    cx.textAlign = "center"; cx.textBaseline = "middle";
+    cx.fillStyle = inkNow();
+    if (k === "front") {
+      const p = reduce ? 1 : clamp((now - m.t0) / 1400);
+      for (const g of m.grass) if (g.x / m.el.clientWidth < p * 1.2) { cx.globalAlpha = g.a; cx.fillText(g.ch, g.x, g.y); }
+    }
+    cx.globalAlpha = k === "back" ? 0.5 : 0.7;
+    for (const f of m.fls) {
+      if (!!f.spec.back !== (k === "back")) continue;
+      const p = reduce ? 1 : clamp((now - f.t0) / f.stemDur);
+      if (!(p > 0)) continue;
+      const pts = stemPoints(f, f.ox || 0, f.oy || 0);
+      const n = Math.floor((1 - Math.pow(1 - p, 2)) * pts.length);
+      for (let i = 0; i < n; i++) cx.fillText(pts[i].ch, pts[i].x, pts[i].y);
+    }
+  }
+}
+function tickMeadow(now) {
+  const m = meadow;
+  if (!m.ready || !m.visible) return;
+  const r = m.el.getBoundingClientRect();
+  let redraw = !m.done;
+  let growing = false;
+  for (const f of m.fls) {
+    if (f.g < 1 && now > f.t0) {
+      growing = true;
+      const p = clamp((now - f.t0 - f.stemDur * 0.75) / 2200);
+      if (p > 0) {
+        const g = 1 - Math.pow(1 - p, 3);
+        f.g = p >= 1 ? 1 : g;
+        drawFlower(f, f.g);
+        f.el.style.scale = (0.12 + 0.88 * g).toFixed(3);
+        f.glow.style.opacity = (0.36 * g * g).toFixed(3);
+      }
+    } else if (f.g < 1) growing = true;
+    // the cursor brushes them aside, as in the hero
+    if (f.g > 0.5 && fine && spring(f, r.left + f.cx, r.top + f.cy, Math.max(f.w, f.h) * 0.7, brushV.x, brushV.y, brushV.s)) {
+      f.el.style.translate = `${f.ox.toFixed(1)}px ${f.oy.toFixed(1)}px`;
+      redraw = true;
+    }
+  }
+  if (!growing && !m.done) { m.done = now - m.t0 > 1600; redraw = true; }
+  if (redraw) drawMeadowStems(now);
 }
 
 /* ---------- About: a flower that grows as you read ----------
@@ -1019,7 +1079,7 @@ function tickScramble(now) {
 const BQ = [
   { src: "magnolia",    ang: -45, len: 0.42, size: 0.98 },
   { src: "dahlia",      ang: -23, len: 0.57, size: 1.05 },
-  { src: "waterlily",   ang: 0,   len: 0.64, size: 1.14 },
+  { src: "waterlily",   ang: 0,   len: 0.64, size: 1.14, p: 0 }, // p: the project this flower holds
   { src: "violet-lily", ang: 23,  len: 0.5,  size: 1.0 },
   { src: "lotus",       ang: 45,  len: 0.55, size: 0.92 },
 ];
@@ -1028,6 +1088,7 @@ const BQ_SPRIGS = [{ ang: -34, len: 0.6 }, { ang: -11, len: 0.38 }, { ang: 12, l
   ...s, dots: Array.from({ length: 10 }, () => ({ x: rand(-17, 17), y: rand(-20, 10), ch: "*.o'*"[Math.floor(Math.random() * 5)] })),
 }));
 const BOW = [" .--.   .--. ", "(    \\ /    )", " '--. X .--' ", "    /   \\    ", "   /     \\   "].join("\n");
+const bqSpec = i => BQ.find(s => s.p === i) || BQ[0];
 const BQ_ORDER = [2, 1, 3, 0, 4]; // blossoms open from the middle outward
 const bq = { el: $("[data-bouquet]"), flowers: [], sprigs: [], t0: Infinity, ready: false, done: false, spread: 0, grow: 0 };
 const backOut = t => 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2); // eases past the target and settles
@@ -1082,14 +1143,14 @@ function drawBqStems() {
     if (cx.globalAlpha > 0.02) for (const d of sp.dots) cx.fillText(d.ch, sp.tip.x + d.x, sp.tip.y + d.y);
   }
   for (const f of bq.flowers) { // the active project's stem stands out
-    cx.globalAlpha = active < 0 || !bq.done ? 0.62 : f.i === active ? 0.95 : 0.3;
+    cx.globalAlpha = active < 0 || !bq.done ? 0.62 : f.spec.p === active ? 0.95 : 0.3;
     for (const p of f.pts) cx.fillText(p.ch, p.x, p.y);
   }
 }
 function markBouquet() {
   if (!bq.ready) return;
   bq.el.classList.toggle("has-active", active >= 0);
-  bq.flowers.forEach(f => { f.el.classList.toggle("is-active", f.i === active); f.num.classList.toggle("is-active", f.i === active); });
+  bq.flowers.forEach(f => { f.el.classList.toggle("is-active", f.spec.p === active); f.num.classList.toggle("is-active", f.spec.p === active); });
   drawBqStems();
 }
 function sizeBouquet() {
@@ -1122,7 +1183,9 @@ async function initBouquet() {
     const f = { ...photos[spec.src], spec, i, ink: inkNow(), invert: dark, done: false };
     f.el = document.createElement("div");
     f.el.className = "bq__flower";
-    f.el.dataset.cursor = "view";
+    const p = spec.p, holds = p !== undefined;
+    if (holds) f.el.dataset.cursor = "view";
+    else f.el.classList.add("bq__flower--empty");
     const lift = document.createElement("div");
     lift.className = "bq__lift";
     const sway = document.createElement("div");
@@ -1141,20 +1204,20 @@ async function initBouquet() {
     f.el.append(lift);
     f.num = document.createElement("span");
     f.num.className = "bq__num mono";
-    f.num.textContent = pad(i + 1);
-    if (fine) f.el.addEventListener("mouseenter", () => setActive(i));
+    f.num.textContent = holds ? pad(p + 1) : "";
+    if (holds && fine) f.el.addEventListener("mouseenter", () => setActive(p));
     // with a mouse, hovering previews and a click opens. On touch the first tap previews
     // (a tap also fires a hover, which used to count as the preview and open at once);
     // a second tap on the same flower opens it.
-    f.el.addEventListener("click", () => {
-      if (fine || bq.armed === i) { bq.armed = -1; openCase(i, rowEls[i].querySelector("button")); }
-      else { bq.armed = i; setActive(i); }
+    if (holds) f.el.addEventListener("click", () => {
+      if (fine || bq.armed === p) { bq.armed = -1; openCase(p, rowEls[p].querySelector("button")); }
+      else { bq.armed = p; setActive(p); }
     });
     bq.el.append(f.el, f.num);
     bq.flowers.push(f);
   });
   bq.el.append(bq.bow);
-  if (!fine) { const hint = $(".bq__note .stage__hint"); if (hint) hint.textContent = "Tap a flower to preview it. Tap it again to open."; }
+  if (!fine) { const hint = $(".bq__note .stage__hint"); if (hint) hint.textContent = "One flower holds a project so far. Tap it to preview, tap again to open."; }
   // leaving the bouquet puts it back together: nothing selected, nothing dimmed
   if (fine) bq.el.addEventListener("mouseleave", () => { active = -1; rowEls.forEach(r => r.classList.remove("is-active")); markBouquet(); });
   sizeBouquet();
@@ -1284,7 +1347,7 @@ function tickBees(now) {
 const FLOWER_NAMES = { magnolia: "Magnolia", dahlia: "Dahlia", "violet-lily": "Blue water lily", waterlily: "Water lily", chrysanthemum: "Chrysanthemum", lotus: "Lotus" };
 const cf = { f: null, t0: Infinity, done: true, rows: -1 };
 function showCaseFlower(i, delay) {
-  getPhoto(BQ[i].src).then(photo => {
+  getPhoto(bqSpec(i).src).then(photo => {
     if (!cf.el) {
       cf.el = document.createElement("div");
       cf.el.className = "case__bloom";
@@ -1777,9 +1840,9 @@ function frame(now) {
   tickScrub();
   tickScramble(now);
   tickDevelop(now);
-  tickSolo(now);
   tickPlant();
   tickBrush();
+  tickMeadow(now);
   tickColBlooms(now);
   tickBouquet(now);
   tickBees(now);
@@ -1821,7 +1884,7 @@ tock(); setInterval(tock, 1000);
 function start() {
   fit();
   lockWords();
-  initSolo();
+  initMeadow();
   initPlant();
   initColBlooms();
   initBouquet();
@@ -1857,5 +1920,5 @@ function start() {
   })(t0);
 })();
 
-addEventListener("resize", () => { fit(); half = 0; if (garden) { measureInk(); placeGarden(); } placeSolo(); lockWords(); sizeBouquet(); if (bq.done) layoutBouquet(1, 1); sizePond(); sizeField(); });
+addEventListener("resize", () => { fit(); half = 0; if (garden) { measureInk(); placeGarden(); } sizeMeadow(); lockWords(); sizeBouquet(); if (bq.done) layoutBouquet(1, 1); sizePond(); sizeField(); });
 
