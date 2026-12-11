@@ -17,9 +17,9 @@ const site = (bg, ink, body, a, b) =>
 
 const projects = [
   {
-    title: "Sala Escura", kind: "Small business site", year: "2026", client: "Concept project", role: "Web design",
+    title: "Props", soon: true, kind: "Small business site", year: "2026", client: "Concept project", role: "Web design",
     blurb: "A website for a small portrait and product photography studio. The work shown large first, then the three things clients ask: what a session costs, what the studio looks like, and how to book a date.",
-    poster: site("#e9e4dc", "#141312", `<rect x="36" y="92" width="228" height="150" fill="#141312"/><circle cx="214" cy="128" r="16" fill="#e9e4dc"/><path d="M36 242 L104 172 L150 212 L190 180 L264 242 Z" fill="#7a736a"/>${range(4, i => `<rect x="${36 + i * 58}" y="254" width="50" height="50" fill="${["#141312", "#7a736a", "#b5aea3", "#141312"][i]}"/>`)}<rect x="36" y="318" width="96" height="10" fill="#141312"/><rect x="186" y="314" width="78" height="18" rx="9" fill="#c8623a"/>`, "SALA ESCURA — STUDIO", "PHOTOGRAPHY — 2026"),
+    poster: site("#e9e4dc", "#141312", `<rect x="36" y="92" width="228" height="150" fill="#141312"/><circle cx="214" cy="128" r="16" fill="#e9e4dc"/><path d="M36 242 L104 172 L150 212 L190 180 L264 242 Z" fill="#7a736a"/>${range(4, i => `<rect x="${36 + i * 58}" y="254" width="50" height="50" fill="${["#141312", "#7a736a", "#b5aea3", "#141312"][i]}"/>`)}<rect x="36" y="318" width="96" height="10" fill="#141312"/><rect x="186" y="314" width="78" height="18" rx="9" fill="#c8623a"/>`, "PROPS — STUDIO", "COMING SOON — 2026"),
   },
 ];
 
@@ -104,7 +104,7 @@ const stageInfo = $(".stage__info");
 const st = Object.fromEntries($$("[data-stage]").map(el => [el.dataset.stage, el]));
 rows.innerHTML = projects.map((p, i) => `
   <li class="row" style="--i:${i}">
-    <button class="row__btn" data-i="${i}" data-cursor="view" aria-label="${p.title}, ${p.kind}, ${p.year}">
+    <button class="row__btn" data-i="${i}" data-cursor="view" aria-label="${p.title}, ${p.kind}, ${p.year}${p.soon ? ", coming soon" : ""}">
       <span class="row__mask mono"><span>${pad(i + 1)}</span></span>
       <span class="row__mask"><span class="row__t">${p.title}</span></span>
       <span class="row__mask mono row__d"><span>${p.kind}</span></span>
@@ -120,6 +120,7 @@ let z = 1, active = -1, overRows = false, infoTimer, lastPickY = -1;
 
 // The stage beside the list shows the active project: its poster, typed out in
 // characters first, plus the client, role and a short description.
+const soonTag = p => (p.soon ? ` <span class="soon mono">Coming soon</span>` : "");
 function setActive(i) {
   if (i === active) return;
   active = i;
@@ -137,7 +138,7 @@ function setActive(i) {
     st.idx.textContent = `${pad(i + 1)} / ${pad(projects.length)} — ${p.kind}`;
     st.client.textContent = p.client; st.role.textContent = p.role; st.year.textContent = p.year;
     st.blurb.textContent = p.blurb;
-    st.title.textContent = p.title;
+    st.title.innerHTML = p.title + soonTag(p);
     stageInfo.classList.remove("is-swapping");
     st.blurb.classList.remove("is-swapping");
   }, reduce ? 0 : 220);
@@ -174,7 +175,7 @@ function fillCase(i) {
   cs.poster.innerHTML = p.poster;
   develop(cs.poster, i, 550);
   cs.kind.textContent = `Specimen ${pad(i + 1)} — ${p.kind}, concept`;
-  cs.title.textContent = p.title;
+  cs.title.innerHTML = p.title + soonTag(p);
   cs.blurb.textContent = p.blurb;
   cs.meta.innerHTML = `<dt>Type</dt><dd>${p.client}</dd><dt>Role</dt><dd>${p.role}</dd><dt>Year</dt><dd>${p.year}</dd><dt>Flower</dt><dd>${FLOWER_NAMES[bqSpec(i).src]}</dd>`;
   showCaseFlower(i, caseEl.classList.contains("is-open") ? 150 : 650);
@@ -1204,7 +1205,7 @@ async function initBouquet() {
     f.el.append(lift);
     f.num = document.createElement("span");
     f.num.className = "bq__num mono";
-    f.num.textContent = holds ? pad(p + 1) : "";
+    f.num.textContent = holds ? pad(p + 1) + (projects[p].soon ? " — Coming soon" : "") : "";
     if (holds && fine) f.el.addEventListener("mouseenter", () => setActive(p));
     // with a mouse, hovering previews and a click opens. On touch the first tap previews
     // (a tap also fires a hover, which used to count as the preview and open at once);
