@@ -820,3 +820,13 @@ html:not(.is-loading) .nav { transform: none; }
   transform: translateY(-0.12em);
 }
 .case__title .soon { font-size: 12.5px; padding: 6px 13px 5px; }
+
+/* ---------- A posting plan, laid out as a week ---------- */
+.plan { padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; margin-top: 22px; background: rgba(241, 241, 238, 0.2); border: 1px solid rgba(241, 241, 238, 0.2); }
+.plan li { background: #101010; padding: 18px 16px 22px; display: grid; gap: 10px; align-content: start; min-height: 170px; }
+.plan li .mono { opacity: 0.55; }
+.plan strong { font-size: clamp(18px, 1.5vw, 24px); font-weight: 350; letter-spacing: -0.025em; line-height: 1.05; }
+.plan p { font-size: 14px; line-height: 1.45; opacity: 0.72; text-wrap: pretty; }
+.case__link { display: inline-block; margin-top: -10px; margin-bottom: 18px; }
+.case__link[hidden] { display: none; }
+.case__link > span { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }

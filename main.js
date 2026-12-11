@@ -10,6 +10,25 @@ const cap = (c, a, b) =>
 const svg = (bg, inner) =>
   `<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="300" height="400" fill="${bg}"/>${inner}</svg>`;
 const range = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
+/* ---------- Props thumbnails ----------
+   Four takes on the Props logo; "dark" is the one in use. The "O" from their logo
+   (the lens, with its flash dot) is redrawn as a vector so it stays sharp at any size.
+   "foot" and "side" use the full logo file; it would need inlining as a data URL for
+   the ASCII "developing" effect to pick it up. */
+const PROPS_INK = "#0b0c0b", PROPS_PAPER = "#f4f2ee";
+const propsLens = (fg, bg, cx = 150, cy = 182, r = 105) => {
+  const k = r / 250, h = 58 * k;
+  return `<path fill-rule="evenodd" fill="${fg}" d="M${cx - r},${cy} a${r},${r} 0 1,0 ${2 * r},0 a${r},${r} 0 1,0 ${-2 * r},0 Z M${cx - h},${cy} a${h},${h} 0 1,0 ${2 * h},0 a${h},${h} 0 1,0 ${-2 * h},0 Z"/><circle cx="${cx + 104 * k}" cy="${cy - 82.5 * k}" r="${17 * k}" fill="${bg}"/>`;
+};
+const propsText = (fg, x, y, t, end = false, dim = false) =>
+  `<text x="${x}" y="${y}"${end ? ' text-anchor="end"' : ""} fill="${fg}"${dim ? ' opacity=".55"' : ""} font-family="DM Mono, monospace" font-size="8.5" letter-spacing="0.6">${t}</text>`;
+const PROPS_POSTERS = {
+  lens: svg(PROPS_PAPER, propsLens(PROPS_INK, PROPS_PAPER) + propsText(PROPS_INK, 22, 372, "PROPS.LAB") + propsText(PROPS_INK, 278, 372, "POSTING PLAN — 2026", true)),
+  foot: svg(PROPS_PAPER, propsText(PROPS_INK, 22, 40, "PROPS.LAB") + propsText(PROPS_INK, 22, 54, "RAW, OPEN, WEEKLY-ISH", false, true) + propsText(PROPS_INK, 278, 40, "2026", true) + `<image href="assets/work/props/logo.png" x="20" y="306" width="260" height="65"/>`),
+  side: svg(PROPS_PAPER, propsText(PROPS_INK, 22, 40, "PROPS.LAB") + propsText(PROPS_INK, 22, 54, "POSTING PLAN", false, true) + propsText(PROPS_INK, 22, 372, "2026", false, true) + `<g transform="translate(296 -14) rotate(90)"><image href="assets/work/props/logo.png" width="428" height="107"/></g>`),
+  dark: svg(PROPS_INK, propsLens(PROPS_PAPER, PROPS_INK) + propsText(PROPS_PAPER, 22, 372, "PROPS.LAB") + propsText(PROPS_PAPER, 278, 372, "POSTING PLAN — 2026", true)),
+};
+
 
 // a placeholder poster shaped like a browser window, for website projects
 const site = (bg, ink, body, a, b) =>
@@ -17,9 +36,10 @@ const site = (bg, ink, body, a, b) =>
 
 const projects = [
   {
-    title: "Props", soon: true, kind: "Small business site", year: "2026", client: "Concept project", role: "Web design",
-    blurb: "A website for a small portrait and product photography studio. The work shown large first, then the three things clients ask: what a session costs, what the studio looks like, and how to book a date.",
-    poster: site("#e9e4dc", "#141312", `<rect x="36" y="92" width="228" height="150" fill="#141312"/><circle cx="214" cy="128" r="16" fill="#e9e4dc"/><path d="M36 242 L104 172 L150 212 L190 180 L264 242 Z" fill="#7a736a"/>${range(4, i => `<rect x="${36 + i * 58}" y="254" width="50" height="50" fill="${["#141312", "#7a736a", "#b5aea3", "#141312"][i]}"/>`)}<rect x="36" y="318" width="96" height="10" fill="#141312"/><rect x="186" y="314" width="78" height="18" rx="9" fill="#c8623a"/>`, "PROPS — STUDIO", "COMING SOON — 2026"),
+    title: "Props", soon: "Collab coming soon", real: true, kind: "Content plan & direction", year: "2026", client: "Client work", role: "Posting plan, direction",
+    blurb: "I helped Carol Celedon figure out how Props should show up on Instagram. She didn't want it all polished and serious, she wanted it raw and open, so the whole plan is about letting people see how the work actually gets made.",
+    link: { href: "https://www.instagram.com/props.lab/", text: "@props.lab on Instagram" },
+    poster: PROPS_POSTERS.dark,
   },
 ];
 
@@ -104,7 +124,7 @@ const stageInfo = $(".stage__info");
 const st = Object.fromEntries($$("[data-stage]").map(el => [el.dataset.stage, el]));
 rows.innerHTML = projects.map((p, i) => `
   <li class="row" style="--i:${i}">
-    <button class="row__btn" data-i="${i}" data-cursor="view" aria-label="${p.title}, ${p.kind}, ${p.year}${p.soon ? ", coming soon" : ""}">
+    <button class="row__btn" data-i="${i}" data-cursor="view" aria-label="${p.title}, ${p.kind}, ${p.year}${p.soon ? ", " + p.soon.toLowerCase() : ""}">
       <span class="row__mask mono"><span>${pad(i + 1)}</span></span>
       <span class="row__mask"><span class="row__t">${p.title}</span></span>
       <span class="row__mask mono row__d"><span>${p.kind}</span></span>
@@ -120,7 +140,7 @@ let z = 1, active = -1, overRows = false, infoTimer, lastPickY = -1;
 
 // The stage beside the list shows the active project: its poster, typed out in
 // characters first, plus the client, role and a short description.
-const soonTag = p => (p.soon ? ` <span class="soon mono">Coming soon</span>` : "");
+const soonTag = p => (p.soon ? ` <span class="soon mono">${p.soon}</span>` : "");
 function setActive(i) {
   if (i === active) return;
   active = i;
@@ -168,16 +188,23 @@ const caseEl = $(".case");
 const cs = Object.fromEntries($$("[data-case]").map(el => [el.dataset.case, el]));
 let current = 0, returnFocus = null, closeTimer;
 
+const caseLink = document.createElement("a");
+caseLink.className = "roll mono case__link";
+caseLink.target = "_blank"; caseLink.rel = "noopener";
+caseLink.innerHTML = "<span></span>";
+cs.meta.after(caseLink);
 function fillCase(i) {
   const p = projects[i], next = projects[(i + 1) % projects.length];
   current = i;
   cs.idx.textContent = `${pad(i + 1)} / ${pad(projects.length)}`;
   cs.poster.innerHTML = p.poster;
   develop(cs.poster, i, 550);
-  cs.kind.textContent = `Specimen ${pad(i + 1)} — ${p.kind}, concept`;
+  cs.kind.textContent = `Specimen ${pad(i + 1)} — ${p.kind}, ${p.real ? "client work" : "concept"}`;
   cs.title.innerHTML = p.title + soonTag(p);
   cs.blurb.textContent = p.blurb;
   cs.meta.innerHTML = `<dt>Type</dt><dd>${p.client}</dd><dt>Role</dt><dd>${p.role}</dd><dt>Year</dt><dd>${p.year}</dd><dt>Flower</dt><dd>${FLOWER_NAMES[bqSpec(i).src]}</dd>`;
+  caseLink.hidden = !p.link;
+  if (p.link) { caseLink.href = p.link.href; caseLink.dataset.t = p.link.text + " ↗"; caseLink.firstElementChild.textContent = p.link.text + " ↗"; }
   showCaseFlower(i, caseEl.classList.contains("is-open") ? 150 : 650);
   cs.nextTitle.textContent = next.title;
   cs.next.hidden = projects.length < 2;
@@ -232,7 +259,38 @@ addEventListener("keydown", e => {
      post-01.jpg ... post-09.jpg          the grid
    A slot with no file yet shows a marked placeholder, so nothing needs editing
    here when the images arrive: drop the files in and reload. */
-const STUDIES = {};
+const STUDIES = {
+  Props: {
+    plan: true,
+    situation: "Props is Carol Celedon's photography studio. She wanted it to feel raw and open, not super professional and uptight, and wasn't sure how to get that across on Instagram. So I wrote her a plan, right there in her DMs, simple enough to actually stick to.",
+    direction: [
+      { t: "Feel", d: "Raw over polished. Just let people see the studio how it really is." },
+      { t: "Show the work", d: "Every time she posts something, a making-of or behind the scenes goes with it, so people get how she works." },
+      { t: "Show the people", d: "Every now and then a little vlog, like a day in the life of a photographer, or hanging out with friends and clients, so you can tell how chill it is in there." },
+    ],
+    week: [
+      { day: "Every post", post: "The photo + its making-of", note: "The final shot, and how it happened." },
+      { day: "Once in a while", post: "A little vlog", note: "A day in the life, or a shoot with friends and clients." },
+      { day: "How often", post: "Weekly-ish", note: "Weekly is the goal, but honestly she can post whenever she feels like it." },
+    ],
+    outcome: "",
+    quote: "",
+    next: "Carol and I might be doing a collab soon, so stay tuned.",
+  },
+};
+const hasStudy = st => !!st && (!st.plan || !!(st.situation || st.direction.length || st.week.length || st.outcome || st.quote));
+function renderPlanStudy(st) {
+  let n = 0;
+  const label = t => `<p class="label mono">(${pad(++n)}) ${t}</p>`;
+  return [
+    st.situation && `<section class="study__row" data-sr>${label("Situation")}<p class="study__text">${st.situation}</p></section>`,
+    st.direction.length && `<section class="study__row" data-sr>${label("Direction")}<dl class="study__notes">${st.direction.map(d => `<div><dt class="mono">${d.t}</dt><dd>${d.d}</dd></div>`).join("")}</dl></section>`,
+    st.week.length && `<section data-sr>${label("The posting plan")}<ol class="plan">${st.week.map(w => `<li><span class="mono">${w.day}</span><strong>${w.post}</strong>${w.note ? `<p>${w.note}</p>` : ""}</li>`).join("")}</ol></section>`,
+    st.outcome && `<section class="study__row" data-sr>${label("What changed")}<p class="study__text">${st.outcome}</p></section>`,
+    st.quote && `<section class="study__row" data-sr>${label("From Props")}<p class="study__big">“${st.quote}”</p></section>`,
+    st.next && `<section class="study__row" data-sr>${label("What's next")}<p class="study__big">${st.next}</p></section>`,
+  ].filter(Boolean).join("");
+}
 const studyEl = document.createElement("div");
 studyEl.className = "study";
 caseEl.append(studyEl);
@@ -245,8 +303,13 @@ const slot = (file, label, ratio) =>
   `<figure class="slot" style="aspect-ratio:${ratio}" data-label="${label}"><img src="${file}" alt="${label}" loading="lazy" onerror="this.remove()"></figure>`;
 function renderStudy(p) {
   const st = STUDIES[p.title];
-  studyCue.hidden = !st;
-  if (!st) { studyEl.innerHTML = ""; return; }
+  studyCue.hidden = !hasStudy(st);
+  if (!hasStudy(st)) { studyEl.innerHTML = ""; return; }
+  if (st.plan) {
+    studyEl.innerHTML = renderPlanStudy(st);
+    $$("[data-sr]", studyEl).forEach(el => (reduce ? el.classList.add("in") : studyIO.observe(el)));
+    return;
+  }
   const dir = `assets/work/${st.slug}/`, next = projects[(projects.indexOf(p) + 1) % projects.length];
   studyEl.innerHTML = `
     <section class="study__row" data-sr><p class="label mono">(01) Brief</p><p class="study__text">${st.brief}</p></section>
@@ -1205,7 +1268,7 @@ async function initBouquet() {
     f.el.append(lift);
     f.num = document.createElement("span");
     f.num.className = "bq__num mono";
-    f.num.textContent = holds ? pad(p + 1) + (projects[p].soon ? " — Coming soon" : "") : "";
+    f.num.textContent = holds ? pad(p + 1) + (projects[p].soon ? " — " + projects[p].soon : "") : "";
     if (holds && fine) f.el.addEventListener("mouseenter", () => setActive(p));
     // with a mouse, hovering previews and a click opens. On touch the first tap previews
     // (a tap also fires a hover, which used to count as the preview and open at once);
