@@ -54,13 +54,13 @@ const projects = [
   },
   {
     title: "Ozone", kind: "Landing page", year: "2026", client: "Concept", role: "Design & build",
-    blurb: "A landing page for Ozone, a made-up tool that keeps bots, attacks and fake signups out of your app. Security sites usually feel kinda scary, so I went for night skies and soft light instead, with the product shown as simple cards that explain themselves.",
+    blurb: "A landing page for a product that I thought was a good idea. It's not real, but I could see it being a really big thing.",
     link: { href: "assets/work/ozone/site/index.html", text: "See the site" },
   poster: OZONE_POSTER, thumb: OZONE_THUMB,
 },
 {
   title: "Paper Cut", kind: "Landing page", year: "2026", client: "Concept", role: "Design, copy, build",
-  blurb: "A landing page for a made-up startup that finds the small annoyances in a product, the button that ignores your first tap or the form that forgets, and sends the team one short list to fix every week. I built the whole look out of the name: paper, a cutting mat, a craft knife and one red for the cut.",
+    blurb: "A landing page for something a lot of people are forgetting nowadays, and that's the actual user experience within their apps. God, I wish something like this existed.",
   link: { href: "assets/work/paper-cut/site/index.html", text: "See the site" },
   poster: PAPERCUT_POSTER, thumb: PAPERCUT_THUMB,
 },
