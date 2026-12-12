@@ -1499,10 +1499,10 @@ function tickCaseFlower(now) {
    FIELD_SAYS: one line per white flower. */
 // short: the whisper beside the flower on hover. full: the line that takes over the centre when you click it.
 const FIELD_SAYS = [
-  { short: "one year in", full: "One year of practice so far." },
-  { short: "six months at Boutik Studio", full: "Six months as an intern at Boutik Studio." },
-  { short: "studied multimedia design", full: "I studied multimedia design." },
-  { short: "Portugal, working remotely", full: "Based in Portugal, working remotely." },
+  { short: "two years in", full: "Two years into my design journey, and still having fun." },
+  { short: "worked at Boutik Studio", full: "I worked at Boutik Studio." },
+  { short: "a fun fact", full: "Fun fact: none of these flowers need watering. Low maintenance, just like your new website." },
+  { short: "take the scenic route →", full: "Taking the scenic route…", href: "scenic.html" },
 ];
 const FIELD_TILT = 64;
 const field = { el: $("[data-field]"), fls: [], ready: false, visible: false, open: false, rx: 0, rz: 0, frame: 0, hover: null, pinned: null };
@@ -1590,7 +1590,7 @@ async function initField() {
         el.addEventListener("mouseleave", () => sayFlower(null));
         el.addEventListener("focus", () => sayFlower(fl));
         el.addEventListener("blur", () => sayFlower(null));
-        el.addEventListener("click", e => { e.stopPropagation(); pinFlower(fl); });
+        el.addEventListener("click", e => { e.stopPropagation(); pinFlower(fl); if (fl.say.href) setTimeout(() => (location.href = fl.say.href), 700); }); // the scenic route flower leads to the park version
       } else el.setAttribute("aria-hidden", "true");
       field.plane.append(el);
       field.fls.push(fl);
