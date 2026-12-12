@@ -29,6 +29,12 @@ const PROPS_POSTERS = {
   dark: svg(PROPS_INK, propsLens(PROPS_PAPER, PROPS_INK) + propsText(PROPS_PAPER, 22, 372, "PROPS.LAB") + propsText(PROPS_PAPER, 278, 372, "POSTING PLAN — 2026", true)),
 };
 
+/* ---------- Ozone thumbnail ----------
+   Kept minimal: the cloud mark above a thin glowing planet horizon (the "layer"),
+   on the site's night navy. It's a finished image
+   (assets/work/ozone/thumb.jpg); `thumb` also feeds it to the ASCII "developing" effect. */
+const OZONE_THUMB = "assets/work/ozone/thumb.jpg?v=2";
+const OZONE_POSTER = svg("#07080c", `<image href="${OZONE_THUMB}" width="300" height="400" preserveAspectRatio="xMidYMid slice"/>`);
 
 // a placeholder poster shaped like a browser window, for website projects
 const site = (bg, ink, body, a, b) =>
@@ -40,6 +46,12 @@ const projects = [
     blurb: "I helped Carol Celedon figure out how Props should show up on Instagram. She didn't want it all polished and serious, she wanted it raw and open, so the whole plan is about letting people see how the work actually gets made.",
     link: { href: "https://www.instagram.com/props.lab/", text: "@props.lab on Instagram" },
     poster: PROPS_POSTERS.dark,
+  },
+  {
+    title: "Ozone", kind: "Landing page", year: "2026", client: "Concept", role: "Design & build",
+    blurb: "A landing page for Ozone, a made-up tool that keeps bots, attacks and fake signups out of your app. Security sites usually feel kinda scary, so I went for night skies and soft light instead, with the product shown as simple cards that explain themselves.",
+    link: { href: "assets/work/ozone/site/index.html", text: "See the site" },
+    poster: OZONE_POSTER, thumb: OZONE_THUMB,
   },
 ];
 
@@ -1054,7 +1066,7 @@ function tickPlant() {
 /* ---------- Posters develop from ASCII ----------
    A poster is first typed out as characters in its own colours, top to bottom,
    then the characters dissolve into the real image. */
-function posterAscii(svgText, cols = 46) {
+function posterAscii(svgText, cols = 46, src) {
   return new Promise(resolve => {
     const img = new Image();
     img.onerror = () => resolve(null);
@@ -1073,10 +1085,10 @@ function posterAscii(svgText, cols = 46) {
       }
       resolve({ cols, rows, cells, bg: `rgb(${bg})` });
     };
-    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgText);
+    img.src = src || "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgText);
   });
 }
-const posterData = projects.map(p => posterAscii(p.poster));
+const posterData = projects.map(p => posterAscii(p.poster, 46, p.thumb));
 const develops = [];
 function develop(host, i, delay = 0) {
   if (reduce) return;
@@ -1142,7 +1154,7 @@ function tickScramble(now) {
    ang: how far each stem leans from vertical, len: stem length, size: blossom size. */
 const BQ = [
   { src: "magnolia",    ang: -45, len: 0.42, size: 0.98 },
-  { src: "dahlia",      ang: -23, len: 0.57, size: 1.05 },
+  { src: "dahlia",      ang: -23, len: 0.57, size: 1.05, p: 1 },
   { src: "waterlily",   ang: 0,   len: 0.64, size: 1.14, p: 0 }, // p: the project this flower holds
   { src: "violet-lily", ang: 23,  len: 0.5,  size: 1.0 },
   { src: "lotus",       ang: 45,  len: 0.55, size: 0.92 },
@@ -1281,7 +1293,7 @@ async function initBouquet() {
     bq.flowers.push(f);
   });
   bq.el.append(bq.bow);
-  if (!fine) { const hint = $(".bq__note .stage__hint"); if (hint) hint.textContent = "One flower holds a project so far. Tap it to preview, tap again to open."; }
+  if (!fine) { const hint = $(".bq__note .stage__hint"); if (hint) hint.textContent = "Two flowers hold a project. Tap one to preview, tap again to open."; }
   // leaving the bouquet puts it back together: nothing selected, nothing dimmed
   if (fine) bq.el.addEventListener("mouseleave", () => { active = -1; rowEls.forEach(r => r.classList.remove("is-active")); markBouquet(); });
   sizeBouquet();
