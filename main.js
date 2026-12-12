@@ -36,6 +36,11 @@ const PROPS_POSTERS = {
 const OZONE_THUMB = "assets/work/ozone/thumb.jpg?v=2";
 const OZONE_POSTER = svg("#07080c", `<image href="${OZONE_THUMB}" width="300" height="400" preserveAspectRatio="xMidYMid slice"/>`);
 
+/* ---------- Paper Cut thumbnail ----------
+   The site's own footer (torn paper hills split by a glowing red cut) with the
+   Paper Cut mark coming out of the cut (Akira's own composite). A finished image, like Ozone's. */
+const PAPERCUT_THUMB = "assets/work/paper-cut/thumb.jpg?v=3";
+const PAPERCUT_POSTER = svg("#171614", `<image href="${PAPERCUT_THUMB}" width="300" height="400" preserveAspectRatio="xMidYMid slice"/>`);
 // a placeholder poster shaped like a browser window, for website projects
 const site = (bg, ink, body, a, b) =>
   svg(bg, `<rect x="20" y="52" width="260" height="300" rx="8" fill="none" stroke="${ink}" stroke-width="2"/><line x1="20" y1="76" x2="280" y2="76" stroke="${ink}" stroke-width="2"/><circle cx="34" cy="64" r="3" fill="${ink}"/><circle cx="46" cy="64" r="3" fill="${ink}"/><circle cx="58" cy="64" r="3" fill="${ink}"/>${body}${cap(ink, a, b)}`);
@@ -51,8 +56,14 @@ const projects = [
     title: "Ozone", kind: "Landing page", year: "2026", client: "Concept", role: "Design & build",
     blurb: "A landing page for Ozone, a made-up tool that keeps bots, attacks and fake signups out of your app. Security sites usually feel kinda scary, so I went for night skies and soft light instead, with the product shown as simple cards that explain themselves.",
     link: { href: "assets/work/ozone/site/index.html", text: "See the site" },
-    poster: OZONE_POSTER, thumb: OZONE_THUMB,
-  },
+  poster: OZONE_POSTER, thumb: OZONE_THUMB,
+},
+{
+  title: "Paper Cut", kind: "Landing page", year: "2026", client: "Concept", role: "Design, copy, build",
+  blurb: "A landing page for a made-up startup that finds the small annoyances in a product, the button that ignores your first tap or the form that forgets, and sends the team one short list to fix every week. I built the whole look out of the name: paper, a cutting mat, a craft knife and one red for the cut.",
+  link: { href: "assets/work/paper-cut/site/index.html", text: "See the site" },
+  poster: PAPERCUT_POSTER, thumb: PAPERCUT_THUMB,
+},
 ];
 
 /* ---------- Helpers ---------- */
@@ -1066,29 +1077,35 @@ function tickPlant() {
 /* ---------- Posters develop from ASCII ----------
    A poster is first typed out as characters in its own colours, top to bottom,
    then the characters dissolve into the real image. */
-function posterAscii(svgText, cols = 46, src) {
+// The ASCII "developing" layer. Each cell averages a small block of the thumbnail
+// (not one pixel), and the glyph follows how far the cell is from the background,
+// over the whole ramp, so fine edges and soft gradients both read.
+function posterAscii(svgText, cols = 92, src) {
   return new Promise(resolve => {
     const img = new Image();
     img.onerror = () => resolve(null);
     img.onload = () => {
-      const W = 150, H = 200, cv = document.createElement("canvas");
+      const W = 300, H = 400, cv = document.createElement("canvas");
       cv.width = W; cv.height = H;
       const cx = cv.getContext("2d", { willReadFrequently: true });
       cx.drawImage(img, 0, 0, W, H);
       const d = cx.getImageData(0, 0, W, H).data, bg = [d[0], d[1], d[2]];
       const cw = W / cols, ch = cw / 0.6, rows = Math.floor(H / ch), cells = [];
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-        const i = (Math.floor((r + 0.5) * ch) * W + Math.floor((c + 0.5) * cw)) * 4;
-        const dist = Math.hypot(d[i] - bg[0], d[i + 1] - bg[1], d[i + 2] - bg[2]) / 255;
-        if (dist < 0.12) continue;
-        cells.push({ c, r, ch: RAMP[Math.round(clamp(0.3 + dist * 0.5) * (RAMP.length - 1))], color: `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`, t: (r / rows) * 0.72 + Math.random() * 0.28 });
+        let R = 0, G = 0, B = 0, n = 0;
+        for (let y = Math.floor(r * ch); y < Math.min(H, Math.floor((r + 1) * ch)); y++)
+          for (let x = Math.floor(c * cw); x < Math.min(W, Math.floor((c + 1) * cw)); x++) { const i = (y * W + x) * 4; R += d[i]; G += d[i + 1]; B += d[i + 2]; n++; }
+        R /= n; G /= n; B /= n;
+        const dist = Math.hypot(R - bg[0], G - bg[1], B - bg[2]) / 255;
+        if (dist < 0.06) continue;
+        cells.push({ c, r, ch: RAMP[Math.round(clamp(0.12 + dist * 1.1) * (RAMP.length - 1))], color: `rgb(${R | 0},${G | 0},${B | 0})`, t: (r / rows) * 0.72 + Math.random() * 0.28 });
       }
       resolve({ cols, rows, cells, bg: `rgb(${bg})` });
     };
     img.src = src || "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgText);
   });
 }
-const posterData = projects.map(p => posterAscii(p.poster, 46, p.thumb));
+const posterData = projects.map(p => posterAscii(p.poster, 92, p.thumb));
 const develops = [];
 function develop(host, i, delay = 0) {
   if (reduce) return;
@@ -1156,7 +1173,7 @@ const BQ = [
   { src: "magnolia",    ang: -45, len: 0.42, size: 0.98 },
   { src: "dahlia",      ang: -23, len: 0.57, size: 1.05, p: 1 },
   { src: "waterlily",   ang: 0,   len: 0.64, size: 1.14, p: 0 }, // p: the project this flower holds
-  { src: "violet-lily", ang: 23,  len: 0.5,  size: 1.0 },
+  { src: "violet-lily", ang: 23,  len: 0.5,  size: 1.0, p: 2 },
   { src: "lotus",       ang: 45,  len: 0.55, size: 0.92 },
 ];
 // thin filler stems topped with a scatter of small characters, like baby's breath
@@ -1293,7 +1310,7 @@ async function initBouquet() {
     bq.flowers.push(f);
   });
   bq.el.append(bq.bow);
-  if (!fine) { const hint = $(".bq__note .stage__hint"); if (hint) hint.textContent = "Two flowers hold a project. Tap one to preview, tap again to open."; }
+  if (!fine) { const hint = $(".bq__note .stage__hint"); if (hint) hint.textContent = "Three flowers hold a project. Tap one to preview, tap again to open."; }
   // leaving the bouquet puts it back together: nothing selected, nothing dimmed
   if (fine) bq.el.addEventListener("mouseleave", () => { active = -1; rowEls.forEach(r => r.classList.remove("is-active")); markBouquet(); });
   sizeBouquet();
