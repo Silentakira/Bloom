@@ -88,3 +88,9 @@
   .secrets__long { display: none; } .secrets__short { display: inline; }
   .secrets__toast { max-width: calc(100vw - 32px); white-space: normal; text-align: center; }
 }
+
+/* the way back out of the lab: the name in the menu jumps a bit more with each click */
+.nav__mark.is-knocked { animation: knock 0.38s var(--expo); }
+@keyframes knock { 35% { transform: translateY(calc(var(--knock, 1) * -1.6px)) rotate(calc(var(--knock, 1) * -0.8deg)); } }
+html.is-to-lab body { opacity: 0; filter: blur(8px); transition: opacity 0.6s ease, filter 0.6s ease; }
+@media (prefers-reduced-motion: reduce) { .nav__mark.is-knocked { animation: none; } }
