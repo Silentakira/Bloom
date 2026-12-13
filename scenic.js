@@ -1938,6 +1938,139 @@ const PARK_SPOTS = [
   { id: "contact", room: ".contact", label: "(04) Contact", say: "Say hi", box: [0.36, 0.38, 0.48, 0.64] },
 ];
 const PARK_SIGN = [0.386, 0.424, 0.455, 0.5]; // the board on the signpost
+/* ---------- The road home ----------
+   The stone walkway is the way back to the regular portfolio. Point at it and a warm
+   light flows along the stones into the distance; click it and you follow it out. */
+const ROAD = [[0.47, 1.0], [0.515, 0.837], [0.559, 0.706], [0.544, 0.588], [0.515, 0.51], [0.559, 0.431], [0.618, 0.379], [0.632, 0.333]]; // near -> far, picture space
+const ROAD_W = [0.1, 0.075, 0.05, 0.036, 0.026, 0.018, 0.012, 0.008];  // half the road's width at each point
+const ROAD_BOX = [0.455, 0.62, 0.66, 1.0];                              // the part you can click
+const road = { on: false, t0: 0, leaving: false, k: 0 };
+function roadAt(s) { // s: 0 (near) .. 1 (far), by length along the road
+  const seg = []; let tot = 0;
+  for (let i = 1; i < ROAD.length; i++) { const l = Math.hypot((ROAD[i][0] - ROAD[i - 1][0]) * 16, ROAD[i][1] - ROAD[i - 1][1]); seg.push(l); tot += l; }
+  let d = s * tot;
+  for (let i = 0; i < seg.length; i++) {
+    if (d <= seg[i] || i === seg.length - 1) {
+      const k = Math.min(1, d / seg[i]), a = ROAD[i], b = ROAD[i + 1];
+      return { u: a[0] + (b[0] - a[0]) * k, v: a[1] + (b[1] - a[1]) * k, w: ROAD_W[i] + (ROAD_W[i + 1] - ROAD_W[i]) * k, du: b[0] - a[0], dv: b[1] - a[1] };
+    }
+    d -= seg[i];
+  }
+}
+/* ---------- A wish in the pond (easter egg) ----------
+   A coin glints on the bank. Toss it in: it plinks, the water rings, and a wish
+   floats on the surface for a moment. */
+const COIN_AT = [0.75, 0.695], COIN_TO = [0.86, 0.56];
+const WISHES = ["may your next client pay on time", "may every font load on the first try", "may the website you need find you",
+  "may your inbox be kind today", "may your coffee stay warm", "may every launch go smoothly"];
+const wish = { state: "rest", t0: 0, n: Math.floor(Math.random() * WISHES.length) };
+function markSecret(id) { // shares the counter with the regular portfolio
+  try { const a = JSON.parse(localStorage.getItem("akira-secrets")) || []; if (!a.includes(id)) { a.push(id); localStorage.setItem("akira-secrets", JSON.stringify(a)); } } catch {}
+}
+// a worn brass coin with a little flower stamped on it, lying flat in the grass (seen at an angle)
+function paintCoin() {
+  const W = 26, H = 17, k = Math.min(3, devicePixelRatio || 1), c = document.createElement("canvas");
+  c.width = W * k; c.height = H * k; c.style.width = W + "px"; c.style.height = H + "px";
+  const x = c.getContext("2d"); x.scale(k, k);
+  const cx = W / 2, cy = H / 2 - 1, rx = 11.5, ry = 6.2;
+  // the edge (its thickness shows below the face)
+  x.fillStyle = "#5a4218"; x.beginPath(); x.ellipse(cx, cy + 1.6, rx, ry, 0, 0, 7); x.fill();
+  // the face
+  let g = x.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
+  g.addColorStop(0, "#f1d48a"); g.addColorStop(0.45, "#b88a3a"); g.addColorStop(1, "#6e5122");
+  x.fillStyle = g; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, 7); x.fill();
+  // the raised rim
+  x.strokeStyle = "rgba(255, 236, 180, 0.55)"; x.lineWidth = 0.8; x.beginPath(); x.ellipse(cx, cy, rx - 1.4, ry - 0.9, 0, Math.PI * 0.95, Math.PI * 1.85); x.stroke();
+  x.strokeStyle = "rgba(60, 40, 10, 0.55)"; x.beginPath(); x.ellipse(cx, cy, rx - 1.4, ry - 0.9, 0, Math.PI * -0.1, Math.PI * 0.85); x.stroke();
+  // the stamped flower: five petals, lit on top, shadowed below
+  for (let i = 0; i < 5; i++) {
+    const a = i / 5 * Math.PI * 2 - Math.PI / 2, px = cx + Math.cos(a) * 3.4, py = cy + Math.sin(a) * 1.8;
+    x.fillStyle = "rgba(70, 48, 14, 0.55)"; x.beginPath(); x.ellipse(px + 0.3, py + 0.35, 1.7, 1.0, a, 0, 7); x.fill();
+    x.fillStyle = "rgba(255, 232, 170, 0.6)"; x.beginPath(); x.ellipse(px - 0.15, py - 0.2, 1.5, 0.85, a, 0, 7); x.fill();
+  }
+  x.fillStyle = "#6b4c1c"; x.beginPath(); x.ellipse(cx, cy, 1.1, 0.7, 0, 0, 7); x.fill();
+  // wear and tarnish
+  for (let i = 0; i < 40; i++) {
+    const a = Math.random() * 7, r = Math.sqrt(Math.random());
+    x.fillStyle = Math.random() < 0.5 ? "rgba(40, 60, 30, 0.18)" : "rgba(255, 240, 200, 0.12)";
+    x.fillRect(cx + Math.cos(a) * r * (rx - 1), cy + Math.sin(a) * r * (ry - 0.6), 0.7, 0.7);
+  }
+  // evening light catching the far edge
+  g = x.createRadialGradient(cx + 6, cy - 4, 0, cx + 6, cy - 4, 6);
+  g.addColorStop(0, "rgba(255, 250, 225, 0.85)"); g.addColorStop(1, "rgba(255, 250, 225, 0)");
+  x.fillStyle = g; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, 7); x.fill();
+  return c;
+}
+function initWish() {
+  const b = document.createElement("button");
+  b.className = "park__coin"; b.dataset.cursor = "link";
+  b.append(paintCoin());
+  b.setAttribute("aria-label", "A coin on the bank. Toss it in the pond");
+  b.addEventListener("click", e => {
+    e.stopPropagation();
+    if (wish.state !== "rest" || park.open) return;
+    sfxInit(); wish.state = "toss"; wish.t0 = performance.now();
+  });
+  const w = document.createElement("p");
+  w.className = "park__wish mono"; w.setAttribute("aria-live", "polite");
+  wish.btn = b; wish.text = w; park.layer.append(b, w);
+}
+function tickWish(now, toX, toY) {
+  if (!wish.btn) return;
+  const t = now - wish.t0, hidden = park.open || park.focus;
+  let u = COIN_AT[0], v = COIN_AT[1];
+  if (wish.state === "toss") {
+    const k = Math.min(1, t / 750);
+    u = COIN_AT[0] + (COIN_TO[0] - COIN_AT[0]) * k; v = COIN_AT[1] + (COIN_TO[1] - COIN_AT[1]) * k - 0.12 * 4 * k * (1 - k);
+    if (k >= 1) {
+      wish.state = "wish"; wish.t0 = now;
+      (park.rips = park.rips || []).push([COIN_TO[0], COIN_TO[1], park.t], [COIN_TO[0] + 0.015, COIN_TO[1] + 0.008, park.t + 0.3]);
+      play("drop", false);
+      wish.text.textContent = "✧ " + WISHES[wish.n++ % WISHES.length];
+      wish.text.classList.add("is-on");
+      markSecret("wish");
+    }
+  } else if (wish.state === "wish" && t > 5200) { wish.text.classList.remove("is-on"); wish.state = "gone"; wish.t0 = now; }
+  else if (wish.state === "gone" && t > 9000) wish.state = "rest";   // another coin turns up
+  const show = !hidden && (wish.state === "rest" || wish.state === "toss");
+  wish.btn.style.opacity = show ? (wish.state === "toss" ? 1 : "") : 0;
+  wish.btn.style.pointerEvents = show && wish.state === "rest" ? "auto" : "none";
+  const cx = Math.min(innerWidth - 34, Math.max(34, toX(u)));   // on a narrow phone the bank can be off to the side: keep the coin on screen
+  wish.btn.style.transform = `translate(${cx.toFixed(1)}px, ${toY(v).toFixed(1)}px) translate(-50%, -50%) scaleY(${wish.state === "toss" ? Math.cos(t / 60).toFixed(2) : 1})`;
+  const ww = wish.text.offsetWidth / 2 + 16, wx = Math.min(innerWidth - ww, Math.max(ww, toX(COIN_TO[0])));   // kept on screen
+  wish.text.style.transform = `translate(${wx.toFixed(1)}px, ${toY(COIN_TO[1] - 0.06).toFixed(1)}px) translate(-50%, -50%)`;
+  if (hidden) wish.text.classList.remove("is-on");
+}
+function initRoad() {
+  const b = document.createElement("button");
+  b.className = "park__road"; b.dataset.cursor = "link";
+  b.setAttribute("aria-label", "Follow the road back to the portfolio");
+  b.addEventListener("mouseenter", () => { road.on = true; road.t0 = performance.now(); });
+  b.addEventListener("mouseleave", () => { road.on = false; });
+  b.addEventListener("focus", () => { road.on = true; road.t0 = performance.now(); });
+  b.addEventListener("blur", () => { road.on = false; });
+  b.addEventListener("click", () => {
+    if (road.leaving) return;
+    road.leaving = true; road.on = true; road.t0 = performance.now();
+    document.documentElement.classList.add("park-leaving");
+    setTimeout(() => (location.href = "./"), reduce ? 0 : 1300);
+  });
+  road.btn = b; park.layer.append(b);
+  // on a phone there's no pointing, so the footsteps show themselves once, a while after you arrive
+  if (!fine && !reduce) setTimeout(() => { if (!park.open) { road.on = true; road.t0 = performance.now(); setTimeout(() => (road.on = false), 4200); } }, 9000);
+}
+function tickRoad(now, toX, toY) {
+  if (!road.btn) return;
+  const b = ROAD_BOX, st = road.btn.style, x = toX(b[0]), y = toY(b[1]);
+  st.left = x.toFixed(1) + "px"; st.top = y.toFixed(1) + "px";
+  st.width = (toX(b[2]) - x).toFixed(1) + "px"; st.height = (toY(b[3]) - y).toFixed(1) + "px";
+road.k += ((road.on && !park.open && !park.focus ? 1 : 0) - road.k) * 0.08;
+const gl = park.gl; if (!gl) return;
+gl.uniform1f(park.u.uRoadOn, road.k);
+gl.uniform1f(park.u.uRoadSpeed, road.leaving ? 9 : 3.2);
+gl.uniform2fv(park.u.uRoadP, ROAD.flat());
+gl.uniform1fv(park.u.uRoadW, ROAD_W);
+}
 const PARK_VERT = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
 const PARK_FRAG = `#version 300 es
@@ -1950,6 +2083,7 @@ uniform float uT, uP, uLod;
 uniform vec3 uMouse;     // device px, strength
 uniform vec4 uHover; uniform float uHoverOn, uDim;
 uniform float uGust, uCarveOn, uHoverId; uniform vec3 uRips[6]; uniform vec4 uHide;
+uniform float uRoadOn, uRoadSpeed; uniform vec2 uRoadP[8]; uniform float uRoadW[8];
 out vec4 o;
 float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
@@ -2038,7 +2172,23 @@ void main(){
   }
   vec3 ink = col * (1.9 + 0.6 * (1. - v));
   vec3 c = mix(col * 0.1, ink, lit);
-  c *= 1. + 0.16 * gAmt * sway + 1.1 * abs(ring);
+c *= 1. + 0.16 * gAmt * sway + 1.1 * abs(ring);
+// the road home: pointing at it sends a warm light flowing along the stones, off into the distance
+if (uRoadOn > 0.001) {
+  vec2 P = vec2(uv.x * 1.78, uv.y);
+  float best = 1e9, sAt = 0., wAt = 0., acc = 0.;
+  for (int i = 0; i < 7; i++) {
+    vec2 A = vec2(uRoadP[i].x * 1.78, uRoadP[i].y), B = vec2(uRoadP[i + 1].x * 1.78, uRoadP[i + 1].y), ab = B - A;
+    float L = length(ab), h = clamp(dot(P - A, ab) / (L * L), 0., 1.), dd = length(P - A - ab * h);
+    if (dd < best) { best = dd; sAt = acc + h * L; wAt = mix(uRoadW[i], uRoadW[i + 1], h) * 1.78; }
+    acc += L;
+  }
+  float inside = 1. - smoothstep(wAt * 0.7, wAt * 1.05, best);
+  float flow = pow(0.5 + 0.5 * sin(sAt * 22. - uT * uRoadSpeed), 2.);
+  float fade = smoothstep(0., 0.05, sAt);   // eases in from the bottom of the screen
+  float g = inside * fade * uRoadOn * (0.18 + 0.82 * flow);
+  c = mix(c, vec3(1.0, 0.72, 0.42) * (0.3 + 1.15 * lit), g * 0.8);   // warm bands running up the path
+}
   // stars breathe
   float sky = 1. - smoothstep(0.18, 0.26, uv.y);
   c *= 1. + sky * 0.5 * (vn(cell * 0.9 + t * 0.6) - 0.5);
@@ -2161,7 +2311,9 @@ async function initPark() {
   park.sign = document.createElement("span"); park.sign.className = "park__sign mono"; park.sign.setAttribute("aria-hidden", "true"); park.sign.textContent = "say hi →";
   park.layer.append(park.sign);
   park.hint = document.createElement("p"); park.hint.className = "park__hint mono"; park.hint.setAttribute("aria-hidden", "true"); park.hint.textContent = "Drag to look around";
-  park.layer.append(park.hint);
+park.layer.append(park.hint);
+initRoad();
+initWish();
   document.body.append(park.layer);
   // the sign: email and where else to find me, nothing more
   const mail = $(".foot__mail");
@@ -2252,7 +2404,7 @@ async function initPark() {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   });
   park.u = {};
-  for (const n of ["uCarve", "uImg", "uMap", "uRes", "uView", "uT", "uP", "uLod", "uMouse", "uHover", "uHoverOn", "uDim", "uGust", "uRip", "uHide", "uCarveOn", "uHoverId", "uRips", "uPetal", "uPetalOn", "uPetalRect"]) park.u[n] = gl.getUniformLocation(pg, n);
+  for (const n of ["uCarve", "uImg", "uMap", "uRes", "uView", "uT", "uP", "uLod", "uMouse", "uHover", "uHoverOn", "uDim", "uGust", "uRip", "uHide", "uCarveOn", "uHoverId", "uRips", "uPetal", "uPetalOn", "uPetalRect", "uRoadOn", "uRoadSpeed", "uRoadP", "uRoadW"]) park.u[n] = gl.getUniformLocation(pg, n);
   gl.uniform1i(park.u.uImg, 0); gl.uniform1i(park.u.uMap, 1); gl.uniform1i(park.u.uCarve, 2);
   park.hoverOn = 0; park.hb = [0, 0, 0, 0];
   sizePark();
@@ -2616,6 +2768,8 @@ function tickPark(now) {
   gl.uniform4f(u.uHover, ...park.hb); gl.uniform1f(u.uHoverOn, park.focus ? 0 : park.hoverOn * (1 - park.dim));
   gl.uniform1f(u.uDim, park.dim * (park.W < 760 ? 1.2 : 1));
   gl.uniform1f(u.uCarveOn, 1);
+  tickRoad(now, toX, toY);
+  tickWish(now, toX, toY);
   gl.uniform1f(u.uGust, park.gust ?? -99);
   // the pond splashes while you point at it
   park.rips = park.rips || [];

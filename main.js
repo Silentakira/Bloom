@@ -383,7 +383,7 @@ const ppos = { x: mouse.x, y: mouse.y };
 if (fine && !reduce) root.classList.add("has-cursor");
 addEventListener("pointermove", e => {
   if (e.pointerType !== "mouse") return;
-  mouse.x = e.clientX; mouse.y = e.clientY;
+  mouse.x = e.clientX; mouse.y = e.clientY; mouse.t = performance.now();
   cursor.style.transform = `translate3d(${mouse.x}px, ${mouse.y}px, 0)`; // set here, not in the frame loop, so it never trails the pointer
   if (!mouse.moved) { mouse.moved = true; Object.assign(cpos, mouse); Object.assign(ppos, mouse); cursor.classList.add("is-on"); }
   cursorState(e.target);
@@ -1372,6 +1372,17 @@ const BEE = {
   l: [[" \\/ ", "<|||)"], [" -- ", "<|||)"]],
 };
 const bees = [];
+function startGuide(b) {
+  if (!bq.hidden) {
+    // a small flower nobody planted, tucked under the list of projects
+    const el = document.createElement("pre");
+    el.className = "hidden-flower"; el.setAttribute("aria-hidden", "true");
+    el.textContent = "   _\n _(_)_\n(_)@(_)\n  (_)\\\n     |/\n     |";
+    const rows = $("[data-rows]"); if (!rows) return;
+    rows.after(el); bq.hidden = el;
+  }
+  bq.guide = b; bq.guideT = performance.now(); b.state = "guide"; b.flower = null; b.target = { x: b.x, y: b.y };
+}
 function pickBeeTarget(b, mustBeFlower) {
   if (!mustBeFlower && Math.random() < 0.25) { // sometimes just wander
     b.flower = null;
@@ -1402,10 +1413,47 @@ function tickBees(now) {
   const r = bq.el.getBoundingClientRect();
   if (r.bottom < 0 || r.top > innerHeight) return;
   const mx = mouse.x - r.left, my = mouse.y - r.top, shy = fine && mouse.moved;
+  // easter egg: hold the cursor perfectly still over the bouquet and the bees stop being shy
+  const calm = shy && now - (mouse.t || 0) > 3000 && mx > 0 && my > 0 && mx < r.width && my < r.height;
+  if (calm) { bq.calmT ??= now; if (now - bq.calmT > 2500) window.akiraSecrets?.find("bees"); } else bq.calmT = null;
+  // easter egg: follow one bee (close, but not so close it flies off) and it leads you to a hidden flower
+  if (shy && !calm && !bq.guide && !bq.guided) {
+    let nb = null, nd = 1e9;
+    for (const b of bees) { const d = Math.hypot(mx - b.x, my - b.y); if (d < nd) { nd = d; nb = b; } }
+    if (nb && nd > 50 && nd < 170 && now - (mouse.t || 0) < 400) {
+      if (bq.tail !== nb) { bq.tail = nb; bq.tailT = now; }
+      bq.tailOk = now;
+      if (now - bq.tailT > 2600) startGuide(nb);
+    } else if (now - (bq.tailOk || 0) > 500) bq.tail = null;
+  }
   for (const b of bees) {
     if (now < b.wait) continue;
+    if (b.state === "calm" && !calm) pickBeeTarget(b); // you moved: back to work
     const f = b.flower;
-    const tx = f ? f.cx + b.off.x * f.w : b.target.x, ty = f ? f.cy + b.off.y * f.h : b.target.y;
+    let tx = f ? f.cx + b.off.x * f.w : (b.target || b).x, ty = f ? f.cy + b.off.y * f.h : (b.target || b).y;
+    if (b === bq.guide) { // leading the way to the hidden flower
+      const hr = bq.hidden.getBoundingClientRect();
+      tx = hr.left + hr.width * 0.5 - r.left; ty = hr.top + hr.height * 0.2 - r.top;
+      const d = Math.hypot(tx - b.x, ty - b.y);
+      if (b.state !== "guide-land" && (d < 10 || now - bq.guideT > 9000)) { // lands, or gives up after a while
+        if (d >= 10) { b.x = tx; b.y = ty; } b.state = "guide-land"; b.until = now + 4500; bq.hidden.classList.add("is-found"); window.akiraSecrets?.find("trail"); }
+      if (b.state === "guide-land") {
+        b.x = tx; b.y = ty + Math.sin(now / 300 + b.phase) * 0.6;
+        if (now > b.until) { bq.guide = null; bq.guided = true; pickBeeTarget(b, true); }
+      } else {
+        const sp = Math.min(3.2, 0.6 + d * 0.04);
+        b.vx = lerp(b.vx, ((tx - b.x) / (d || 1)) * sp, 0.06); b.vy = lerp(b.vy, ((ty - b.y) / (d || 1)) * sp, 0.06);
+        b.x += b.vx; b.y += b.vy + Math.sin(now / 90 + b.phase) * 0.45; b.face = b.vx >= 0 ? "r" : "l";
+      }
+      const flapG = b.state === "guide-land" ? 1 : Math.floor(now / 55) % 2;
+      if (b.face + flapG !== b.frame) { b.frame = b.face + flapG; b.el.textContent = BEE[b.face][flapG].join("\n"); }
+      b.el.style.transform = `translate3d(${(b.x - 13).toFixed(1)}px, ${(b.y - 9).toFixed(1)}px, 0)`;
+      continue;
+    }
+    if (calm) { // they come and circle the cursor
+      const a = (bees.indexOf(b) / bees.length) * Math.PI * 2 + now / 2400;
+      tx = mx + Math.cos(a) * 28; ty = my + Math.sin(a) * 16 - 4; b.state = "calm";
+    }
     let tilt = 0;
     if (b.state === "land") {
       b.x = tx; b.y = ty + Math.sin(now / 300 + b.phase) * 0.6;
@@ -1413,14 +1461,14 @@ function tickBees(now) {
     } else {
       const dx = tx - b.x, dy = ty - b.y, d = Math.hypot(dx, dy) || 1, sp = Math.min(2.4, 0.4 + d * 0.05);
       b.vx = lerp(b.vx, (dx / d) * sp, 0.05); b.vy = lerp(b.vy, (dy / d) * sp, 0.05);
-      if (shy) {
+      if (shy && !calm) {
         const cd = Math.hypot(b.x - mx, b.y - my) || 1;
         if (cd < 70) { b.vx += ((b.x - mx) / cd) * 0.5; b.vy += ((b.y - my) / cd) * 0.5; }
       }
       b.x += b.vx; b.y += b.vy + Math.sin(now / 90 + b.phase) * 0.45; // a little bob in flight
       b.face = b.vx >= 0 ? "r" : "l";
       tilt = clamp(b.vy * 7, -20, 20) * (b.face === "r" ? 1 : -1);
-      if (d < 7) {
+      if (d < 7 && !calm) {
         if (f) {
           b.state = "land"; b.until = now + rand(1600, 4200);
           if (f.ox === undefined) f.ox = f.oy = f.vx = f.vy = 0;

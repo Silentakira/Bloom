@@ -974,8 +974,22 @@ html.park, html.park body { overflow: hidden; height: 100%; }
 .park__sound[aria-pressed="false"] { text-decoration: line-through; }
 :root:not(.park) .park__sound { display: none; }
 
-/* ---------- The way back to the regular portfolio ---------- */
-.park__exit { position: fixed; right: 22px; bottom: 18px; z-index: 40; padding: 6px 0; color: rgba(236, 228, 214, 0.42);
-  font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; transition: color .3s; }
-.park__exit:hover, .park__exit:focus-visible { color: var(--accent); }
-.room-open .park__exit { opacity: 0; pointer-events: none; }
+/* ---------- The road home: the walkway leads back to the portfolio ---------- */
+.park__road { position: absolute; z-index: 1; pointer-events: auto; background: none; border: 0; padding: 0; cursor: pointer;
+  clip-path: polygon(8% 100%, 40% 0%, 62% 0%, 92% 100%); }   /* roughly the shape of the road, not the grass beside it */
+.park__road:focus-visible { outline: none; }
+.park-leaving body { transition: opacity 1.2s ease 0.4s; opacity: 0; }
+
+/* ---------- A wish in the pond ---------- */
+.park__coin { position: absolute; left: 0; top: 0; z-index: 2; padding: 10px; background: none; border: 0; cursor: pointer;
+  line-height: 0; opacity: .8; filter: saturate(.85) brightness(.85); transition: opacity .4s; }
+/* every few seconds it catches the light */
+.park__coin::after { content: "✦"; position: absolute; right: 8px; top: 3px; font-size: 11px; color: #fff6d8; text-shadow: 0 0 8px #fff;
+  opacity: 0; animation: glint 7s ease-in-out infinite; }
+@keyframes glint { 0%, 88%, 100% { opacity: 0; transform: scale(.3) rotate(0); } 92% { opacity: .9; transform: scale(1) rotate(45deg); } 96% { opacity: 0; transform: scale(.4) rotate(90deg); } }
+.park__coin canvas { display: block; }
+.park__coin:hover, .park__coin:focus-visible { opacity: 1; outline: none; filter: brightness(1.15) drop-shadow(0 0 5px rgba(255, 215, 140, .7)); }
+.park__wish { position: absolute; left: 0; top: 0; z-index: 2; margin: 0; white-space: nowrap; font-size: 12px; letter-spacing: 0.04em;
+  color: #fff1d6; text-shadow: 0 0 10px rgba(120, 180, 255, 0.8), 0 0 2px #000; opacity: 0; filter: blur(4px); pointer-events: none;
+  transition: opacity 1.6s, filter 1.6s; }
+.park__wish.is-on { opacity: 1; filter: blur(0); }
