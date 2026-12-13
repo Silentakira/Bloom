@@ -553,3 +553,24 @@
   window.akiraButterfly = () => { bf.last = -Infinity; }; // for testing: makes it come now
   requestAnimationFrame(tick);
 })();
+
+/* ---------- The back door to the lab ----------
+   Click the name in the menu five times in a row and you're taken to the lab:
+   the version of this site I'm working on next. Each click knocks a little harder. */
+(() => {
+  const mark = document.querySelector(".nav__mark");
+  if (!mark) return;
+  let n = 0, last = 0;
+  mark.addEventListener("click", e => {
+    const now = performance.now();
+    n = now - last < 1200 ? n + 1 : 1;
+    last = now;
+    if (n > 1) e.preventDefault(); // the first click still goes back to the top
+    mark.style.setProperty("--knock", n);
+    mark.classList.remove("is-knocked"); void mark.offsetWidth; mark.classList.add("is-knocked");
+    if (n < 5) return;
+    n = 0;
+    document.documentElement.classList.add("is-to-lab");
+    setTimeout(() => { location.href = "portfolio-lab/"; }, reduce ? 0 : 700);
+  });
+})();
