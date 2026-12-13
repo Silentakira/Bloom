@@ -74,7 +74,17 @@
 .night__hint.is-on { opacity: 1; }
 
 /* ---------- A seed in the footer ---------- */
-.ground { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; z-index: 6; cursor: pointer; }
+.ground { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; z-index: 6; cursor: pointer; pointer-events: auto; }
 .sprout { position: absolute; bottom: 4px; margin: 0; translate: -50% 0; font: 500 11px/1 var(--mono); white-space: pre; text-align: center; pointer-events: none;
   text-shadow: 0 0 6px currentColor; }
-@media (max-width: 760px) { .ground { height: 22px; } }
+@media (max-width: 760px) { .ground { height: 34px; } }
+
+/* holding a finger on the bouquet calms the bees, so don't pop up the phone's long-press menu there */
+@media (hover: none) { [data-bouquet] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } }
+
+/* on a phone the counter is just "✿ 3/10", so it doesn't sit over the page */
+.secrets__short { display: none; }
+@media (max-width: 760px) {
+  .secrets__long { display: none; } .secrets__short { display: inline; }
+  .secrets__toast { max-width: calc(100vw - 32px); white-space: normal; text-align: center; }
+}

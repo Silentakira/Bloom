@@ -1407,6 +1407,19 @@ function initBees() {
     pickBeeTarget(b, true);
   }
 }
+// on touch screens there's no cursor to hold still or follow with, so: press and hold on the
+// bouquet to calm the bees, and tap a bee to have it lead you to the hidden flower
+const hold = { down: false, x: 0, y: 0, t: 0 };
+addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") Object.assign(hold, { down: true, x: e.clientX, y: e.clientY, t: performance.now() }); }, { passive: true });
+addEventListener("pointermove", e => { if (hold.down && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 12) hold.down = false; }, { passive: true });
+addEventListener("pointercancel", () => (hold.down = false));
+addEventListener("pointerup", e => {
+  const tap = hold.down && performance.now() - hold.t < 350; hold.down = false;
+  if (!tap || e.pointerType === "mouse" || !bees.length || bq.guide || bq.guided || reduce) return;
+  const r = bq.el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const b = bees.find(b => Math.hypot(x - b.x, y - b.y) < 34);
+  if (b) startGuide(b);
+});
 function tickBees(now) {
   if (reduce || !bq.done) return;
   if (!bees.length) initBees();
@@ -1414,7 +1427,10 @@ function tickBees(now) {
   if (r.bottom < 0 || r.top > innerHeight) return;
   const mx = mouse.x - r.left, my = mouse.y - r.top, shy = fine && mouse.moved;
   // easter egg: hold the cursor perfectly still over the bouquet and the bees stop being shy
-  const calm = shy && now - (mouse.t || 0) > 3000 && mx > 0 && my > 0 && mx < r.width && my < r.height;
+  const inside = (x, y) => x > 0 && y > 0 && x < r.width && y < r.height;
+  const hx = hold.x - r.left, hy = hold.y - r.top, held = !fine && hold.down && now - hold.t > 500 && inside(hx, hy);
+  const calm = (shy && now - (mouse.t || 0) > 3000 && inside(mx, my)) || held;
+  const cx0 = held ? hx : mx, cy0 = held ? hy : my;
   if (calm) { bq.calmT ??= now; if (now - bq.calmT > 2500) window.akiraSecrets?.find("bees"); } else bq.calmT = null;
   // easter egg: follow one bee (close, but not so close it flies off) and it leads you to a hidden flower
   if (shy && !calm && !bq.guide && !bq.guided) {
@@ -1452,7 +1468,7 @@ function tickBees(now) {
     }
     if (calm) { // they come and circle the cursor
       const a = (bees.indexOf(b) / bees.length) * Math.PI * 2 + now / 2400;
-      tx = mx + Math.cos(a) * 28; ty = my + Math.sin(a) * 16 - 4; b.state = "calm";
+      tx = cx0 + Math.cos(a) * 28; ty = cy0 + Math.sin(a) * 16 - 4 - (held ? 30 : 0); b.state = "calm";
     }
     let tilt = 0;
     if (b.state === "land") {

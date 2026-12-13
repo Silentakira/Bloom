@@ -830,3 +830,6 @@ html:not(.is-loading) .nav { transform: none; }
 .case__link { display: inline-block; margin-top: -10px; margin-bottom: 18px; }
 .case__link[hidden] { display: none; }
 .case__link > span { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+/* nothing should push the page wider than the screen (the footer glow did on phones) */
+html, body { overflow-x: clip; }

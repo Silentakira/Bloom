@@ -81,7 +81,7 @@
     box.classList.toggle("is-on", found.length > 0);
     box.inert = !found.length; // out of the way of keyboards and screen readers until the first find
     const all = found.length === SECRETS.length;
-    countEl.textContent = all ? "all secrets found" : `${found.length} of ${SECRETS.length} secrets found`;
+    countEl.innerHTML = all ? "all found" : `${found.length}<span class="secrets__long"> of ${SECRETS.length} secrets found</span><span class="secrets__short">/${SECRETS.length}</span>`;
     // with everything found, the list becomes a bouquet and a thank-you, only seen if you open it
     listEl.innerHTML = all
       ? `<pre class="secrets__bouquet" aria-hidden="true">${BOUQUET}</pre><p class="secrets__thanks">You found every one. Thank you for playing around in here, it means a lot. ✿ Akira</p>`
@@ -399,9 +399,9 @@
     const st = { n: 0, on: false, done: false, last: 0 };
     const jumble = () => JUMBLE[Math.floor(Math.random() * JUMBLE.length)];
     const draw = () => { label.textContent = NOTE.slice(0, st.n) + [...NOTE.slice(st.n)].map(c => (c === " " ? " " : jumble())).join("") + (st.done ? " ✿" : ""); };
-    lotus.addEventListener("mouseenter", () => (st.on = true));
-    lotus.addEventListener("mouseleave", () => (st.on = false));
-    lotus.addEventListener("click", () => (st.on = !st.on)); // on touch, a tap starts it
+    lotus.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") st.on = true; });
+    lotus.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") st.on = false; });
+    lotus.addEventListener("pointerup", e => { if (e.pointerType !== "mouse") st.on = !st.on; }); // on touch, a tap starts it
     (function step(now) {
       requestAnimationFrame(step);
       if (now - st.last < (st.on ? 120 : 60)) return;
@@ -419,10 +419,7 @@
      Every flower on screen bows once, in a wave from left to right. */
   const CODE = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown"];
   let keys = [];
-  addEventListener("keydown", e => {
-    keys = [...keys, e.key].slice(-CODE.length);
-    if (keys.join() !== CODE.join()) return;
-    keys = [];
+  function curtainCall() {
     const heads = [...document.querySelectorAll(".bloom__ascii, .fl__head")].filter(el => {
       const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0;
     });
@@ -433,7 +430,22 @@
       setTimeout(() => el.classList.remove("is-bowing"), 2600);
     });
     if (heads.length) find("bow");
+  }
+  addEventListener("keydown", e => {
+    keys = [...keys, e.key].slice(-CODE.length);
+    if (keys.join() !== CODE.join()) return;
+    keys = []; curtainCall();
   });
+  // on a phone: swipe up, up, down, down (quick flicks, within a few seconds)
+  let sw = [], t0 = null;
+  addEventListener("touchstart", e => { const t = e.touches[0]; t0 = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, t: performance.now() } : null; }, { passive: true });
+  addEventListener("touchend", e => {
+    if (!t0) return;
+    const t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y, now = performance.now();
+    if (Math.abs(dy) < 40 || Math.abs(dy) < Math.abs(dx) * 1.5 || now - t0.t > 1000) return;
+    sw = [...sw.filter(s => now - s.t < 3500), { d: dy < 0 ? "ArrowUp" : "ArrowDown", t: now }].slice(-CODE.length);
+    if (sw.map(s => s.d).join() === CODE.join()) { sw = []; setTimeout(curtainCall, 350); } // let the scroll settle first
+  }, { passive: true });
 
 
   /* ---------- Night shift ----------
@@ -515,7 +527,7 @@
     const ground = document.createElement("div");
     ground.className = "ground"; ground.dataset.cursor = "link";
     ground.setAttribute("role", "button"); ground.setAttribute("aria-label", "Plant a seed");
-    foot.append(ground);
+    (foot.querySelector(".foot__scene") || foot).append(ground); // along the bottom of the meadow
     const FRAMES = h => [["", "", "."], ["", "", "|"], ["", "|", "|"], ["", "|/", "|"], [".", "|/", "|"], [h, "|/", "|"]];
     function sprout(s, grow) {
       const el = document.createElement("pre");
