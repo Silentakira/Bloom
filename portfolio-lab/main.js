@@ -2319,3 +2319,273 @@ addEventListener("resize", () => { fit(); half = 0; if (garden) { measureInk(); 
   inp.addEventListener("focus", () => { focused = true; field.classList.add("is-focus"); cx = caretX(); caretLoop(); });
   inp.addEventListener("blur", () => { focused = false; field.classList.remove("is-focus", "has-sel"); chars.forEach(c => c.classList.remove("sel")); });
 })();
+
+/* ---------- Say hi, the form: a sentence with gaps ----------
+   Each typed gap is a real <input> lying invisibly on top of letters drawn here,
+   so typing and deleting can animate letter by letter and the caret can glide.
+   The choice gaps open a small custom menu (mouse, touch or arrow keys).
+   Sending writes the sentence into an email in the visitor's own mail app. */
+(() => {
+  const sec = $("[data-say]");
+  if (!sec) return;
+  const form = $("[data-say-form]", sec), note = $("[data-say-note]", sec);
+  const sentence = $(".say__text", sec);
+  const HINT = note.textContent;
+
+  /* ----- the gaps ----- */
+  const mk = (str, cls) => {
+    const c = document.createElement("span");
+    c.className = "c" + (cls ? " " + cls : "");
+    const i = document.createElement("i"); i.textContent = str; c.appendChild(i);
+    return c;
+  };
+  const grow = (els) => { // new letters open from nothing to their width
+    if (reduce) return;
+    const ws = els.map(c => c.getBoundingClientRect().width);
+    els.forEach(c => { c.style.width = "0px"; c.classList.add("in"); });
+    sentence.offsetWidth;
+    els.forEach((c, k) => {
+      c.style.width = ws[k] + "px";
+      setTimeout(() => { c.style.width = ""; c.classList.remove("in"); }, 600);
+    });
+  };
+  const shrink = (els) => { // removed letters lift away while the gap closes
+    if (reduce) { els.forEach(c => c.remove()); return; }
+    const ws = els.map(c => c.getBoundingClientRect().width);
+    els.forEach((c, k) => { c.style.width = ws[k] + "px"; c.classList.remove("in", "sel"); c.classList.add("out"); });
+    sentence.offsetWidth;
+    els.forEach(c => { c.style.width = "0px"; setTimeout(() => c.remove(), 460); });
+  };
+
+  const blanks = $$("[data-blank]", sec).map(el => {
+    const inp = $(".blank__in", el), view = $(".blank__view", el), caret = $(".blank__caret", el);
+    const pick = el.hasAttribute("data-options");
+    el.dataset.key = $("[name]", el)?.name || "";
+    const b = { el, inp, view, caret, pick, chars: [], ph: null, prev: "", cx: 0, on: false, typing: 0 };
+    if (pick) {
+      b.opts = el.dataset.options.split("|"); b.idx = 0;
+      b.out = $("input[type=hidden]", el);
+    }
+    b.text = () => pick ? b.opts[b.idx] : inp.value;
+    b.set = (animate) => {
+      const next = b.text(), prev = b.prev;
+      if (next === prev && (b.chars.length || b.ph)) return;
+      let p = 0;
+      while (p < prev.length && p < next.length && prev[p] === next[p]) p++;
+      let s = 0;
+      while (s < prev.length - p && s < next.length - p && prev[prev.length - 1 - s] === next[next.length - 1 - s]) s++;
+      const gone = b.chars.splice(p, prev.length - p - s);
+      const ref = b.chars[p] || null;
+      const added = [...next.slice(p, next.length - s)].map(ch => mk(ch));
+      added.forEach(c => view.insertBefore(c, ref));
+      b.chars.splice(p, 0, ...added);
+      if (animate) { shrink(gone); grow(added); } else gone.forEach(c => c.remove());
+      // the placeholder sits in the gap while it's empty
+      if (!pick) {
+        if (!next && !b.ph) { b.ph = mk(inp.dataset.ph, "ph"); view.appendChild(b.ph); if (animate) grow([b.ph]); }
+        else if (next && b.ph) { const ph = b.ph; b.ph = null; animate ? shrink([ph]) : ph.remove(); }
+      }
+      b.prev = next;
+      if (animate) { el.classList.add("is-typing"); clearTimeout(b.typing); b.typing = setTimeout(() => el.classList.remove("is-typing"), 500); }
+      el.classList.remove("is-bad");
+      if (!form.classList.contains("is-sent")) { note.textContent = HINT; note.classList.remove("is-loud"); }
+    };
+    if (pick) {
+      /* A choice gap opens a little menu of my own. The gap is as wide as its longest
+         option, so choosing never moves the rest of the sentence. */
+      const label = inp.getAttribute("aria-label");
+      const word = (text, cls) => {
+        const w = document.createElement("span");
+        w.className = "rw" + (cls ? " " + cls : "");
+        [...text].forEach((ch, i) => { const c = mk(ch); c.style.setProperty("--i", i); w.append(c); });
+        return w;
+      };
+      const fit = () => { // the widest option, in em so it scales with the type
+        const probe = word("");
+        probe.style.cssText = "position:absolute;visibility:hidden";
+        view.append(probe);
+        let max = 0;
+        for (const o of b.opts) { probe.replaceChildren(...word(o).childNodes); max = Math.max(max, probe.getBoundingClientRect().width); }
+        probe.remove();
+        view.style.width = (max / parseFloat(getComputedStyle(view).fontSize) + 0.04).toFixed(3) + "em";
+      };
+      const show = () => { b.out.value = b.text(); inp.setAttribute("aria-label", `${label}: ${b.text()}`); };
+      let cur = word(b.text());
+      view.append(cur);
+      b.choose = (idx) => {
+        if (idx === b.idx) return;
+        const dir = idx > b.idx ? "next" : "prev", old = cur;
+        b.idx = idx; show();
+        cur = word(b.text(), reduce ? "" : "in-" + dir);
+        old.classList.remove("in-next", "in-prev");
+        if (reduce) old.remove();
+        else { old.classList.add("is-old", "out-" + dir); setTimeout(() => old.remove(), 700); }
+        view.append(cur);
+        el.classList.remove("is-bad");
+      };
+      let menu = null, active = 0;
+      const setActive = i => {
+        active = (i + b.opts.length) % b.opts.length;
+        [...menu.children].forEach((li, k) => li.classList.toggle("is-active", k === active));
+        inp.setAttribute("aria-activedescendant", menu.children[active].id);
+      };
+      b.open = () => {
+        if (menu) return;
+        closeAll(b);
+        menu = document.createElement("ul");
+        menu.className = "menu"; menu.setAttribute("role", "listbox"); menu.setAttribute("aria-label", label);
+        menu.id = "menu-" + inp.closest("[data-blank]").dataset.key;
+        b.opts.forEach((o, i) => {
+          const li = document.createElement("li");
+          li.setAttribute("role", "option"); li.id = `${menu.id}-${i}`; li.setAttribute("aria-selected", i === b.idx);
+          li.style.setProperty("--i", i); li.setAttribute("data-cursor", "link");
+          li.innerHTML = `<span class="menu__n">${String(i + 1).padStart(2, "0")}</span><span class="menu__t"></span><span class="menu__bud" aria-hidden="true">✿</span>`;
+          li.querySelector(".menu__t").textContent = o;
+          li.addEventListener("pointerenter", () => setActive(i));
+          li.addEventListener("click", e => { e.stopPropagation(); pickIt(i); });
+          menu.append(li);
+        });
+        menu.addEventListener("pointerdown", e => e.preventDefault()); // keep focus on the gap while choosing
+        el.append(menu);
+        // keep it on screen: shift left if it would poke past the right edge
+        const r = menu.getBoundingClientRect(), pad = 16;
+        const shift = Math.min(0, innerWidth - pad - r.right);
+        if (shift) menu.style.left = shift + "px";
+        menu.style.setProperty("--ox", (-shift + 30) + "px");
+        el.classList.add("is-open"); inp.setAttribute("aria-expanded", "true"); inp.setAttribute("aria-controls", menu.id);
+        setActive(b.idx);
+      };
+      b.close = () => {
+        if (!menu) return;
+        const m = menu; menu = null;
+        el.classList.remove("is-open"); inp.setAttribute("aria-expanded", "false"); inp.removeAttribute("aria-activedescendant");
+        if (reduce) m.remove(); else { m.classList.add("is-closing"); setTimeout(() => m.remove(), 340); }
+      };
+      const pickIt = i => {
+        if (!menu) return;
+        const li = menu.children[i];
+        li.classList.add("is-picked");
+        setTimeout(() => { b.close(); b.choose(i); }, reduce ? 0 : 230);
+      };
+      show();
+      (document.fonts ? document.fonts.ready : Promise.resolve()).then(fit);
+      addEventListener("resize", fit);
+      inp.addEventListener("click", e => { e.stopPropagation(); menu ? b.close() : b.open(); });
+      inp.addEventListener("keydown", e => {
+        if (!menu) {
+          if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) { e.preventDefault(); b.open(); }
+          return;
+        }
+        if (e.key === "ArrowDown") { e.preventDefault(); setActive(active + 1); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
+        else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickIt(active); }
+        else if (e.key === "Escape" || e.key === "Tab") b.close();
+      });
+      inp.addEventListener("blur", () => setTimeout(() => { if (menu && !el.contains(document.activeElement)) b.close(); }, 150));
+    } else {
+      /* A typed gap keeps the widest it has been (at first, the width of its hint),
+         so deleting never pulls the rest of the sentence back in. It only ever grows. */
+      b.max = 0;
+      const hold = () => {
+        const fs = parseFloat(getComputedStyle(el).fontSize), w = el.getBoundingClientRect().width / fs;
+        if (w > b.max) { b.max = w; el.style.minWidth = w.toFixed(3) + "em"; }
+      };
+      b.set(false);
+      (document.fonts ? document.fonts.ready : Promise.resolve()).then(hold);
+      addEventListener("resize", hold);
+      inp.addEventListener("input", () => { b.set(true); hold(); setTimeout(hold, 650); });
+    }
+    inp.addEventListener("focus", () => { el.classList.add("is-focus"); b.on = true; b.cx = caretX(b); loop(); });
+    inp.addEventListener("blur", () => { el.classList.remove("is-focus", "has-sel"); b.on = false; b.chars.forEach(c => c.classList.remove("sel")); });
+    // a click puts the caret where the drawn letters are, not where the hidden text is
+    if (!pick) inp.addEventListener("click", e => {
+      if (e.detail !== 1 || inp.selectionStart !== inp.selectionEnd) return;
+      let i = 0;
+      for (const c of b.chars) { const r = c.getBoundingClientRect(); if (e.clientX > r.left + r.width / 2) i++; else break; }
+      inp.setSelectionRange(i, i);
+    });
+    return b;
+  });
+
+  function caretX(b) {
+    const pos = Math.min(b.inp.selectionStart ?? b.chars.length, b.chars.length);
+    if (!pos) return 0;
+    const r = b.chars[pos - 1].getBoundingClientRect(), o = b.el.getBoundingClientRect();
+    return r.right - o.left;
+  }
+  let looping = false;
+  function loop() {
+    if (looping) return;
+    looping = true;
+    const step = () => {
+      const b = blanks.find(x => x.on);
+      if (!b) { looping = false; return; }
+      if (!b.pick) {
+        const s = b.inp.selectionStart, e = b.inp.selectionEnd, sel = s !== e;
+        b.el.classList.toggle("has-sel", sel);
+        b.chars.forEach((c, k) => c.classList.toggle("sel", sel && k >= s && k < e));
+        const tx = caretX(b);
+        b.cx += (tx - b.cx) * (reduce ? 1 : 0.38); // the caret glides to its place
+        b.caret.style.transform = `translateX(${b.cx.toFixed(2)}px)`;
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function closeAll(except) { blanks.forEach(x => x !== except && x.close && x.close()); }
+  document.addEventListener("click", () => closeAll());
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeAll(); });
+
+  const val = n => form.elements[n].value.trim();
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const bad = blanks.filter(b => (b.inp.name === "name" || b.inp.name === "email") &&
+      (!b.inp.value.trim() || (b.inp.name === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.inp.value.trim()))));
+    if (bad.length) {
+      bad.forEach(b => { b.el.classList.remove("is-bad"); void b.el.offsetWidth; b.el.classList.add("is-bad"); });
+      bad[0].inp.focus();
+      note.textContent = bad[0].inp.name === "name" ? "Just need your name first" : "Need an email so I can write back";
+      note.classList.add("is-loud");
+      return;
+    }
+    const biz = val("biz"), feel = val("feel");
+    const line = `Hi Akira, I'm ${val("name")} and I run ${val("kind")}${biz ? ` called ${biz}` : ""}. ` +
+      `I'd love ${val("need")}${feel ? ` that feels ${feel}` : ""}. You can reach me at ${val("email")}.`;
+    location.href = `mailto:silencedakira@gmail.com?subject=${encodeURIComponent(`Website for ${biz || val("name")}`)}&body=${encodeURIComponent(line + "\n\n")}`;
+    form.classList.add("is-sent");
+    note.textContent = "Your email app should be open now. Hit send there and I’ll reply soon ✿";
+    note.classList.add("is-loud");
+  });
+})();
+
+/* ---------- Say hi: chat or form ----------
+   A switch in the corner flips between the two, so I can ask people which they like. */
+(() => {
+  const sec = $(".say[data-mode]");
+  if (!sec) return;
+  const btns = $$("[data-say-mode]", sec), pill = $(".say__pill", sec);
+  const place = () => {
+    const on = btns.find(x => x.getAttribute("aria-pressed") === "true");
+    pill.style.width = on.offsetWidth + "px";
+    pill.style.transform = `translateX(${on.offsetLeft}px)`;
+  };
+  btns.forEach(btn => btn.addEventListener("click", () => {
+    const mode = btn.dataset.sayMode;
+    if (sec.dataset.mode === mode) return;
+    sec.dataset.mode = mode;
+    btns.forEach(x => x.setAttribute("aria-pressed", x === btn));
+    $$("[data-panel]", sec).forEach(p => {
+      const on = p.dataset.panel === mode;
+      p.hidden = !on;
+      p.classList.remove("is-in");
+      if (on) { void p.offsetWidth; p.classList.add("is-in"); $$("[data-reveal]", p).forEach(r => r.classList.add("in")); }
+    });
+    place();
+    dispatchEvent(new Event("resize")); // the form measures its choice gaps once it can be seen
+    const top = sec.getBoundingClientRect().top;
+    if (top < 0) scrollBy({ top: top - 20, behavior: reduce ? "auto" : "smooth" });
+  }));
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(place);
+  addEventListener("resize", place);
+})();

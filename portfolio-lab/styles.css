@@ -835,7 +835,7 @@ html:not(.is-loading) .nav { transform: none; }
    My messages on the left, the visitor's answers on the right, like a messaging app. */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .say { position: relative; padding: clamp(40px, 6vw, 100px) var(--pad) clamp(140px, 14vw, 240px); }
-.say__head { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding-bottom: clamp(40px, 6vw, 96px); }
+.say__head { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-bottom: clamp(40px, 6vw, 96px); position: relative; z-index: 4; }
 .chat__restart { background: none; border: 0; color: var(--fg); padding: 0; opacity: 0.6; transition: opacity 0.3s; }
 .chat__restart:hover { opacity: 1; }
 .chat { --msg: clamp(22px, 2.6vw, 44px); min-height: 100svh; padding-bottom: clamp(200px, 26vh, 340px); }
@@ -944,6 +944,143 @@ html:not(.is-loading) .nav { transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .bubble, .bubble .w, .chip, .mail, .chat__reply.is-in { animation: none; }
   .msg--you .bubble { opacity: 0.62; }
+}
+
+/* ---------- Say hi, the form: a sentence with gaps ---------- */
+.say__form { position: relative; z-index: 2; }
+.say__text {
+  font-size: clamp(30px, 5.5vw, 104px); font-weight: 350;
+  line-height: 1.32; letter-spacing: -0.035em; text-wrap: pretty;
+}
+/* a gap: the real field sits invisible on top, the letters you see are drawn by JS */
+.blank { position: relative; display: inline-block; white-space: pre; vertical-align: baseline; padding-bottom: 0.02em; }
+.blank::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -0.06em; height: max(2px, 0.04em);
+  background: currentColor; opacity: 0.3; transform-origin: left;
+  transition: opacity 0.4s, background-color 0.4s;
+}
+.blank:hover::after { opacity: 0.6; }
+.blank.is-focus::after { opacity: 1; }
+.blank.is-bad::after { background: var(--accent); opacity: 1; }
+.blank.is-bad { animation: blank-nudge 0.45s var(--expo); }
+.blank__in {
+  position: absolute; left: 0; top: 0; bottom: 0; right: -0.6em; width: calc(100% + 0.6em); min-width: 1em;
+  font: inherit; letter-spacing: inherit; color: transparent; caret-color: transparent;
+  background: none; border: 0; border-radius: 0; outline: none; padding: 0; margin: 0;
+  -webkit-appearance: none; appearance: none; -webkit-text-fill-color: transparent;
+}
+.blank__in::selection { background: transparent; color: transparent; -webkit-text-fill-color: transparent; }
+/* a choice gap: a fixed-width reel. Click the word, or use the arrows beside it */
+.rw { display: inline-block; white-space: pre; }
+.rw.is-old { position: absolute; left: 0; top: 0; }
+.blank--pick .rw .c > i { animation-delay: calc(var(--i) * 16ms + 60ms); }
+.rw .c > i { animation-duration: 0.62s; animation-timing-function: var(--expo); animation-fill-mode: both; animation-delay: calc(var(--i) * 14ms); }
+.rw.in-next .c > i { animation-name: reel-in-up; }
+.rw.in-prev .c > i { animation-name: reel-in-down; }
+.rw.out-next .c > i { animation-name: reel-out-up; animation-duration: 0.42s; animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0); }
+.rw.out-prev .c > i { animation-name: reel-out-down; animation-duration: 0.42s; animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0); }
+@keyframes reel-in-up { from { opacity: 0; transform: translateY(0.6em); filter: blur(6px); } }
+@keyframes reel-in-down { from { opacity: 0; transform: translateY(-0.6em); filter: blur(6px); } }
+@keyframes reel-out-up { to { opacity: 0; transform: translateY(-0.6em); filter: blur(6px); } }
+@keyframes reel-out-down { to { opacity: 0; transform: translateY(0.6em); filter: blur(6px); } }
+@keyframes count-tick { from { opacity: 0; } }
+.blank__view { display: inline-block; white-space: pre; pointer-events: none; min-width: 0.3em; }
+.blank__view .c { display: inline-block; white-space: pre; transition: width 0.42s var(--expo); }
+.blank__view .c > i { display: inline-block; font-style: normal; }
+.blank__view .c.in > i { animation: c-in 0.55s var(--expo) both; }
+.blank__view .c.out { transition: width 0.34s var(--expo) 0.04s; overflow: visible; }
+.blank__view .c.out > i { animation: c-out 0.36s cubic-bezier(0.5, 0, 0.75, 0) both; }
+.blank__view .c.sel { background: rgba(241, 241, 238, 0.22); }
+.blank__view .ph { opacity: 0.26; }
+.blank__caret {
+  position: absolute; left: 0; top: 0.16em; height: 0.92em; width: max(2px, 0.045em);
+  background: currentColor; border-radius: 2px; opacity: 0; pointer-events: none;
+  will-change: transform;
+}
+.blank.is-focus .blank__caret { opacity: 1; animation: caret 1.05s steps(1) 0.5s infinite; }
+.blank.is-typing .blank__caret { animation: none; }
+.blank.has-sel .blank__caret { opacity: 0; animation: none; }
+
+.say__foot { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 28px; margin-top: clamp(36px, 4vw, 64px); }
+.say__send {
+  font: 350 clamp(22px, 2vw, 34px)/1 var(--sans); letter-spacing: -0.02em; color: var(--fg);
+  background: none; border: 0; padding: 0 0 6px; position: relative;
+}
+.say__send::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: currentColor; transform-origin: right; transition: transform 0.6s var(--expo); }
+.say__send:hover::after { transform: scaleX(0.3); }
+.say__bud { display: inline-block; color: var(--accent); transition: rotate 0.8s var(--expo); }
+.say__send:hover .say__bud { rotate: 144deg; }
+.say__note { opacity: 0.45; text-transform: none; letter-spacing: 0.01em; font-size: 12px; transition: opacity 0.3s; }
+.say__note.is-loud { opacity: 1; }
+
+@media (max-width: 860px) {
+  .say__text { font-size: clamp(30px, 8.6vw, 44px); line-height: 1.4; }
+}
+
+
+/* chat or form: a little switch, the pill slides to the one you pick */
+.say__tools { display: flex; align-items: center; gap: 22px; }
+.say__switch { position: relative; display: inline-flex; border: 1px solid rgba(241, 241, 238, 0.22); border-radius: 999px; padding: 3px; }
+.say__switch button {
+  position: relative; z-index: 1; font: inherit; text-transform: inherit; letter-spacing: inherit; color: var(--fg);
+  background: none; border: 0; padding: 7px 14px; border-radius: 999px; transition: color 0.45s var(--expo);
+}
+.say__switch button[aria-pressed="true"] { color: #0d0d0c; }
+.say__pill { position: absolute; top: 3px; bottom: 3px; left: 0; width: 0; border-radius: 999px; background: #f1f1ee; transition: transform 0.6s var(--expo), width 0.6s var(--expo); }
+.say__panel[hidden] { display: none; }
+.say__panel.is-in { animation: panel-in 0.7s var(--expo) both; }
+@keyframes panel-in { from { opacity: 0; transform: translateY(18px); filter: blur(6px); } }
+.say[data-mode="form"] .chat__restart { display: none; }
+
+/* a choice gap opens my own little menu: it unfolds from the word, the options rise in one by one,
+   the one you're on gets a flower, and the word you chose rolls into the sentence */
+.blank--pick { cursor: pointer; }
+.blank--pick .blank__in { width: 100%; height: 100%; opacity: 0; }
+.blank--pick .blank__view { position: relative; vertical-align: bottom; }
+.blank--pick:hover::after { opacity: 0.7; }
+.blank--pick.is-open::after { opacity: 1; }
+.blank__chev {
+  display: inline-block; width: 0.22em; height: 0.22em; margin: 0 0.02em 0.2em 0.12em; vertical-align: middle;
+  border-right: max(2px, 0.04em) solid currentColor; border-bottom: max(2px, 0.04em) solid currentColor;
+  opacity: 0.45; pointer-events: none; transform: rotate(45deg) translate(-0.05em, -0.05em); transition: transform 0.55s var(--expo), opacity 0.3s;
+}
+.blank--pick:hover .blank__chev { opacity: 0.9; }
+.blank--pick.is-open .blank__chev { opacity: 1; transform: rotate(225deg) translate(-0.05em, -0.05em); }
+.menu {
+  position: absolute; z-index: 20; top: calc(100% + 14px); left: 0; min-width: 17em;
+  font: 350 clamp(17px, 1.3vw, 21px)/1.2 var(--sans); letter-spacing: -0.01em; white-space: normal; text-align: left;
+  background: #161615;
+  border: 1px solid rgba(241, 241, 238, 0.14); border-radius: 16px; padding: 8px; margin: 0; list-style: none;
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.8);
+  transform-origin: var(--ox, 20%) top; user-select: none; -webkit-user-select: none;
+  animation: menu-open 0.55s var(--expo) both;
+}
+.menu.is-closing { animation: menu-close 0.32s cubic-bezier(0.5, 0, 0.75, 0) both; pointer-events: none; }
+@keyframes menu-open { from { opacity: 0; clip-path: inset(0 0 100% 0 round 16px); transform: translateY(-10px) scale(0.96); } to { clip-path: inset(0 0 0 0 round 16px); } }
+@keyframes menu-close { to { opacity: 0; transform: translateY(-6px) scale(0.97); filter: blur(4px); } }
+.menu li {
+  position: relative; display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 12px; border-radius: 10px;
+  animation: opt-in 0.5s var(--expo) both; animation-delay: calc(var(--i) * 38ms + 70ms);
+  transition: background-color 0.25s;
+}
+@keyframes opt-in { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
+.menu li.is-active { background: rgba(241, 241, 238, 0.08); }
+.menu__n { font: 400 11px/1 var(--mono); opacity: 0.4; min-width: 1.6em; transition: opacity 0.3s; }
+.menu__t { flex: 1; transition: transform 0.45s var(--expo); }
+.menu__bud { color: var(--accent); font-size: 0.9em; opacity: 0; transform: scale(0.3) rotate(-90deg); transition: opacity 0.3s, transform 0.6s var(--expo); }
+.menu li.is-active .menu__t { transform: translateX(4px); }
+.menu li.is-active .menu__n { opacity: 0.8; }
+.menu li.is-active .menu__bud, .menu li[aria-selected="true"] .menu__bud { opacity: 1; transform: none; }
+.menu li[aria-selected="true"]:not(.is-active) .menu__bud { opacity: 0.45; }
+.menu li.is-picked { animation: opt-picked 0.42s var(--expo) both; background: #f1f1ee; color: #0d0d0c; }
+.menu li.is-picked .menu__bud { opacity: 1; transform: rotate(144deg) scale(1.2); }
+@keyframes opt-picked { 40% { transform: scale(0.97); } }
+@media (max-width: 860px) {
+  .menu { min-width: min(17em, calc(100vw - 2 * var(--pad))); }
+  .say__head { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu, .menu li, .say__panel.is-in { animation: none; }
 }
 
 /* keep the page the width of the screen on phones (wide glows/planes poked past the edge) */

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=216">
+  <link rel="stylesheet" href="styles.css?v=218">
   <link rel="stylesheet" href="eggs.css?v=9">
 </head>
 <body>
@@ -141,11 +141,19 @@
     <!-- Say hi: the enquiry reads as one sentence with gaps to fill in. Some letters hold flowers you can pull out and play with. -->
     <div class="seam" aria-hidden="true"><pre class="seam__stem"></pre></div>
 
-    <section class="say chat" id="say" data-chat>
+    <section class="say chat" id="say" data-chat data-say data-mode="chat">
       <div class="say__head mono">
         <p class="label" data-reveal>(04) Say hi</p>
-        <button class="label chat__restart" type="button" data-chat-restart data-cursor="link" hidden>Start over ↺</button>
+        <div class="say__tools" data-reveal style="--d:1">
+          <button class="label chat__restart" type="button" data-chat-restart data-cursor="link" hidden>Start over ↺</button>
+          <div class="say__switch" role="group" aria-label="How do you want to say hi?">
+            <span class="say__pill" aria-hidden="true"></span>
+            <button type="button" data-say-mode="chat" aria-pressed="true" data-cursor="link">Chat</button>
+            <button type="button" data-say-mode="form" aria-pressed="false" data-cursor="link">Form</button>
+          </div>
+        </div>
       </div>
+      <div class="say__panel" data-panel="chat">
       <div class="chat__log" data-chat-log role="log" aria-live="polite" aria-label="Conversation with Akira"></div>
       <form class="chat__reply" data-chat-reply novalidate hidden>
         <div class="chat__chips" data-chat-chips></div>
@@ -158,6 +166,16 @@
           <button class="chat__send mono" type="submit" data-cursor="link">Reply ↵</button>
         </div>
       </form>
+      </div>
+      <div class="say__panel" data-panel="form" hidden>
+        <form class="say__form" data-say-form novalidate>
+        <p class="say__text" data-reveal>Hi Akira, I’m <span class="blank" data-blank><input class="blank__in" name="name" data-ph="your name" aria-label="your name" autocomplete="name" required spellcheck="false" data-cursor="link"><span class="blank__view" aria-hidden="true"></span><span class="blank__caret" aria-hidden="true"></span></span> and I run <span class="blank blank--pick" data-blank data-options="a small business|a café|a shop|a studio|a side project|something else"><button class="blank__in" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="What you run" data-cursor="link"></button><input type="hidden" name="kind"><span class="blank__view" aria-hidden="true"></span><span class="blank__chev" aria-hidden="true"></span></span> called <span class="blank" data-blank><input class="blank__in" name="biz" data-ph="its name" aria-label="its name" autocomplete="organization" spellcheck="false" data-cursor="link"><span class="blank__view" aria-hidden="true"></span><span class="blank__caret" aria-hidden="true"></span></span>. I’d love <span class="blank blank--pick" data-blank data-options="a landing page|a whole new website|a refresh of my site|a portfolio site|help figuring it out"><button class="blank__in" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="What you need" data-cursor="link"></button><input type="hidden" name="need"><span class="blank__view" aria-hidden="true"></span><span class="blank__chev" aria-hidden="true"></span></span> that feels <span class="blank" data-blank><input class="blank__in" name="feel" data-ph="warm, simple, a bit fun" aria-label="warm, simple, a bit fun"  spellcheck="false" data-cursor="link"><span class="blank__view" aria-hidden="true"></span><span class="blank__caret" aria-hidden="true"></span></span>. You can reach me at <span class="blank" data-blank><input class="blank__in" name="email" data-ph="you@email.com" aria-label="you@email.com" type="text" inputmode="email" autocomplete="email" autocapitalize="off" required spellcheck="false" data-cursor="link"><span class="blank__view" aria-hidden="true"></span><span class="blank__caret" aria-hidden="true"></span></span>.</p>
+        <div class="say__foot" data-reveal style="--d:1">
+          <button class="say__send" type="submit" data-cursor="link"><span>Send it</span> <span class="say__bud" aria-hidden="true">✿</span></button>
+          <p class="say__note mono" data-say-note aria-live="polite">Opens your email app with all this written out</p>
+        </div>
+      </form>
+      </div>
     </section>
 
     <!-- Contact -->
@@ -235,7 +253,7 @@
     </div>
   </div>
 
-  <script src="main.js?v=220"></script>
+  <script src="main.js?v=223"></script>
   <script src="eggs.js?v=12"></script>
 </body>
 </html>
