@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=68">
+  <link rel="stylesheet" href="styles.css?v=69">
   <link rel="stylesheet" href="eggs.css?v=5">
 </head>
 <body>
@@ -138,13 +138,34 @@
     
 </section>
 
+    <!-- Say hi -->
+    <div class="seam" aria-hidden="true"><pre class="seam__stem"></pre></div>
+    <section class="say chat" id="say" data-chat>
+      <div class="say__head mono">
+        <p class="label" data-reveal>(04) Say hi</p>
+        <button class="label chat__restart" type="button" data-chat-restart data-cursor="link" hidden>Start over ↺</button>
+      </div>
+      <div class="chat__log" data-chat-log role="log" aria-live="polite" aria-label="Conversation with Akira"></div>
+      <form class="chat__reply" data-chat-reply novalidate hidden>
+        <div class="chat__chips" data-chat-chips></div>
+        <div class="chat__row">
+          <label class="chat__field">
+            <span class="sr" data-chat-label>Your answer</span>
+            <input class="chat__in" data-chat-in autocomplete="off" spellcheck="false" data-cursor="link">
+            <span class="chat__view" aria-hidden="true"></span><span class="chat__caret" aria-hidden="true"></span>
+          </label>
+          <button class="chat__send mono" type="submit" data-cursor="link">Reply ↵</button>
+        </div>
+      </form>
+    </section>
+
     <!-- Contact -->
     <div class="seam" aria-hidden="true"><pre class="seam__stem"></pre></div>
 
     <footer class="contact" id="contact">
       <div class="foot__top">
         <div class="foot__brand">
-          <p class="label mono" data-reveal>(04) Contact</p>
+          <p class="label mono" data-reveal>(05) Contact</p>
           <a class="display contact__title" href="mailto:silencedakira@gmail.com" data-kinetic data-cursor="link" aria-label="Let's talk">
             <span class="line"><span class="line__inner">Let’s talk</span></span>
           </a>
@@ -213,7 +234,7 @@
     </div>
   </div>
 
-  <script src="main.js?v=80"></script>
+  <script src="main.js?v=81"></script>
   <script src="eggs.js?v=5"></script>
 </body>
 </html>

@@ -2079,3 +2079,241 @@ function start() {
 
 addEventListener("resize", () => { fit(); half = 0; if (garden) { measureInk(); placeGarden(); } sizeMeadow(); lockWords(); sizeBouquet(); if (bq.done) layoutBouquet(1, 1); sizePond(); sizeField(); });
 
+/* ---------- Say hi: a chat ----------
+   When the section scrolls into view I start a conversation: a few questions, one at a
+   time, with "typing…" dots before each. Answers sit on the right like a messaging app.
+   Quick replies are there to tap, or the visitor types their own (the letters animate in
+   and out as they type). At the end they see the email they've written, and can send it
+   through their own mail app or start over. Nothing is stored or sent anywhere by the page. */
+(() => {
+  const sec = $("[data-chat]");
+  if (!sec) return;
+  const log = $("[data-chat-log]", sec), reply = $("[data-chat-reply]", sec), chipsEl = $("[data-chat-chips]", sec);
+  const inp = $("[data-chat-in]", sec), field = $(".chat__field", sec), view = $(".chat__view", sec), caret = $(".chat__caret", sec);
+  const label = $("[data-chat-label]", sec), restart = $("[data-chat-restart]", sec);
+  const MAIL = "silencedakira@gmail.com";
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const NOT_SURE = "Not sure yet", NO_NAME = "It doesn’t have a name yet";
+
+  // the conversation. say: my messages (they can use earlier answers), then what I ask for
+  const STEPS = [
+    { key: "name", say: () => ["Hey! Who’s this?"], ph: "your name", auto: "given-name" },
+    { key: "kind", say: a => [`Nice to meet you, ${a.name} ✿`, "So what have you got going on?"],
+      ph: "a coffee shop, a studio…", chips: ["a café", "a shop", "a studio", "a side project"] },
+    { key: "biz", say: a => [`Ooh, ${a.kind}! What’s it called?`], ph: "its name", chips: [NO_NAME] },
+    { key: "need", say: a => [a.biz ? `${a.biz}, love that. Does it need something done for it?` : "That’s fine, names can come later. Does it need something done for it?"],
+      ph: "or tell me in your words", chips: ["a whole new website", "a landing page", "a refresh of my site", NOT_SURE] },
+    { key: "feel", say: a => [a.need === NOT_SURE ? "That’s okay, we can figure it out together. How do you want it to feel?" : "Got it. And how do you want it to feel?"],
+      ph: "warm, simple, a bit fun", chips: ["warm and cosy", "clean and simple", "bold and loud", "a bit fun"] },
+    { key: "email", say: () => ["Last thing: where can I write back to you?"], ph: "you@email.com", type: "email", auto: "email" },
+  ];
+  let answers = {}, step = -1, run = 0, started = false;
+
+  /* ----- messages ----- */
+  const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+  function bubble(who, text) {
+    const msg = document.createElement("div");
+    msg.className = `msg msg--${who}`;
+    const w = document.createElement("span");
+    w.className = "msg__who"; w.textContent = who === "me" ? "Akira" : "You";
+    const b = document.createElement("p");
+    b.className = "bubble";
+    if (who === "me") text.split(/(\s+)/).forEach((part, i) => {
+      if (/^\s+$/.test(part) || !part) { b.append(part); return; }
+      const s = document.createElement("span"); s.className = "w"; s.style.setProperty("--i", i >> 1); s.textContent = part; b.append(s);
+    }); else b.textContent = text;
+    if (log.querySelector(`.msg--${who}:not(.is-dots)`)) msg.append(b); else msg.append(w, b); // name only on the first message from each side
+    log.append(msg);
+    return msg;
+  }
+  async function say(lines, id) {
+    for (const line of lines) {
+      if (id !== run) return false;
+      const dots = document.createElement("div");
+      dots.className = "msg msg--me is-dots";
+      dots.innerHTML = (log.querySelector(".msg--me:not(.is-dots)") ? "" : `<span class="msg__who">Akira</span>`) + `<p class="bubble bubble--typing" aria-label="Akira is typing"><i></i><i></i><i></i></p>`;
+      log.append(dots); follow();
+      await wait(Math.min(1500, 550 + line.length * 18));
+      dots.remove();
+      if (id !== run) return false;
+      bubble("me", line); follow();
+      await wait(280);
+    }
+    return id === run;
+  }
+  // keep the newest message in view once the visitor is taking part
+  let following = false;
+  function follow() {
+    if (!following) return;
+    requestAnimationFrame(() => {
+      const last = reply.hidden ? log.lastElementChild : reply;
+      if (!last) return;
+      const b = last.getBoundingClientRect().bottom, room = innerHeight - 40;
+      if (b > room) scrollBy({ top: b - room, behavior: reduce ? "auto" : "smooth" });
+    });
+  }
+
+  /* ----- asking ----- */
+  async function ask(i) {
+    step = i;
+    const id = run, s = STEPS[i];
+    hideReply();
+    if (!(await say(s.say(answers), id))) return;
+    showReply(s);
+  }
+  function showReply(s) {
+    chipsEl.replaceChildren(...(s.chips || []).map((t, i) => {
+      const c = document.createElement("button");
+      c.type = "button"; c.className = "chip"; c.textContent = t; c.style.setProperty("--i", i);
+      c.setAttribute("data-cursor", "link");
+      c.addEventListener("click", () => answer(t));
+      return c;
+    }));
+    inp.type = s.type === "email" ? "text" : "text";
+    inp.inputMode = s.type === "email" ? "email" : "text";
+    inp.autocomplete = s.auto || "off";
+    inp.autocapitalize = s.type === "email" ? "off" : "sentences";
+    inp.dataset.ph = s.ph;
+    label.textContent = s.ph;
+    setValue("", false);
+    reply.hidden = false;
+    reply.classList.remove("is-in"); void reply.offsetWidth; reply.classList.add("is-in");
+    if (fine && following) inp.focus({ preventScroll: true });
+    follow();
+  }
+  function hideReply() { reply.hidden = true; field.classList.remove("is-bad"); }
+
+  async function answer(text) {
+    text = text.trim();
+    if (!text) { field.classList.remove("is-bad"); void field.offsetWidth; field.classList.add("is-bad"); inp.focus(); return; }
+    following = true;
+    restart.hidden = false;
+    const s = STEPS[step], id = run;
+    hideReply();
+    bubble("you", text); follow();
+    if (s.key === "email" && !EMAIL_RE.test(text)) {
+      if (await say(["Hmm, that doesn’t look like an email address. Could you check it for me?"], id)) showReply(s);
+      return;
+    }
+    answers[s.key] = s.key === "biz" && text === NO_NAME ? "" : text;
+    await wait(250);
+    if (step + 1 < STEPS.length) ask(step + 1);
+    else finish(id);
+  }
+
+  /* ----- the email at the end ----- */
+  function compose() {
+    const a = answers, about = `I’m ${a.name} and I run ${a.kind}${a.biz ? ` called ${a.biz}` : ""}.`;
+    let want;
+    if (a.need === NOT_SURE) want = `I’m not sure yet what it needs${a.feel ? `, but I’d like it to feel ${a.feel}` : ""}.`;
+    else want = `I’d love ${a.need}${a.feel ? ` that feels ${a.feel}` : ""}.`;
+    return {
+      subject: `Website for ${a.biz || a.name}`,
+      body: `Hi Akira,\n\n${about} ${want}\n\nYou can reach me at ${a.email}.\n\n${a.name}`,
+    };
+  }
+  async function finish(id) {
+    if (!(await say([`Perfect, thanks ${answers.name}!`, "Here’s your email to me, all written out. Have a look:"], id))) return;
+    const { subject, body } = compose();
+    const card = document.createElement("div");
+    card.className = "mail";
+    card.innerHTML = `<dl class="mail__meta mono"><dt>From</dt><dd></dd><dt>To</dt><dd>${MAIL}</dd><dt>Subject</dt><dd></dd></dl>
+      <p class="mail__body"></p>
+      <div class="mail__actions"><button class="mail__send" type="button" data-cursor="link">Send it <span aria-hidden="true">✿</span></button>
+      <button class="mail__edit mono" type="button" data-cursor="link">Change something</button></div>`;
+    const dds = card.querySelectorAll("dd");
+    dds[0].textContent = answers.email; dds[2].textContent = subject;
+    card.querySelector(".mail__body").textContent = body;
+    log.append(card); follow();
+    card.querySelector(".mail__send").addEventListener("click", async () => {
+      location.href = `mailto:${MAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body + "\n")}`;
+      await wait(500);
+      say(["Your email app should be open now. Hit send there and I’ll get back to you soon ✿"], run);
+    });
+    card.querySelector(".mail__edit").addEventListener("click", startOver);
+  }
+
+  function startOver() {
+    run++;
+    answers = {};
+    hideReply();
+    const old = [...log.children];
+    old.forEach(m => m.classList.add("is-leaving"));
+    setTimeout(() => { old.forEach(m => m.remove()); ask(0); }, reduce ? 0 : 320);
+    restart.hidden = true;
+  }
+  restart.addEventListener("click", startOver);
+  reply.addEventListener("submit", e => { e.preventDefault(); answer(inp.value); });
+
+  // say hello as soon as the section comes into view
+  new IntersectionObserver((en, io) => {
+    if (!en[0].isIntersecting || started) return;
+    started = true; io.disconnect();
+    ask(0);
+  }, { threshold: 0, rootMargin: "0px 0px -35% 0px" }).observe(log);
+
+  /* ----- the reply field: letters animate in and out, the caret glides ----- */
+  const mk = (str, cls) => {
+    const c = document.createElement("span");
+    c.className = "c" + (cls ? " " + cls : "");
+    const i = document.createElement("i"); i.textContent = str; c.appendChild(i);
+    return c;
+  };
+  const grow = els => {
+    if (reduce) return;
+    const ws = els.map(c => c.getBoundingClientRect().width);
+    els.forEach(c => { c.style.width = "0px"; c.classList.add("in"); });
+    view.offsetWidth;
+    els.forEach((c, k) => { c.style.width = ws[k] + "px"; setTimeout(() => { c.style.width = ""; c.classList.remove("in"); }, 600); });
+  };
+  const shrink = els => {
+    if (reduce) { els.forEach(c => c.remove()); return; }
+    const ws = els.map(c => c.getBoundingClientRect().width);
+    els.forEach((c, k) => { c.style.width = ws[k] + "px"; c.classList.remove("in", "sel"); c.classList.add("out"); });
+    view.offsetWidth;
+    els.forEach(c => { c.style.width = "0px"; setTimeout(() => c.remove(), 460); });
+  };
+  let chars = [], ph = null, prev = "", typingT = 0;
+  function setValue(v, animate) {
+    if (!animate) { inp.value = v; view.replaceChildren(); chars = []; ph = null; prev = ""; }
+    const next = inp.value;
+    let p = 0;
+    while (p < prev.length && p < next.length && prev[p] === next[p]) p++;
+    let s = 0;
+    while (s < prev.length - p && s < next.length - p && prev[prev.length - 1 - s] === next[next.length - 1 - s]) s++;
+    const gone = chars.splice(p, prev.length - p - s), ref = chars[p] || null;
+    const added = [...next.slice(p, next.length - s)].map(ch => mk(ch));
+    added.forEach(c => view.insertBefore(c, ref));
+    chars.splice(p, 0, ...added);
+    if (animate) { shrink(gone); grow(added); } else gone.forEach(c => c.remove());
+    if (!next && !ph) { ph = mk(inp.dataset.ph || "", "ph"); view.appendChild(ph); if (animate) grow([ph]); }
+    else if (next && ph) { const o = ph; ph = null; animate ? shrink([o]) : o.remove(); }
+    prev = next;
+    field.classList.remove("is-bad");
+    if (animate) { field.classList.add("is-typing"); clearTimeout(typingT); typingT = setTimeout(() => field.classList.remove("is-typing"), 500); }
+  }
+  inp.addEventListener("input", () => setValue(null, true));
+  inp.addEventListener("click", e => { // put the caret where the drawn letters are
+    if (e.detail !== 1 || inp.selectionStart !== inp.selectionEnd) return;
+    let i = 0;
+    for (const c of chars) { const r = c.getBoundingClientRect(); if (e.clientX > r.left + r.width / 2) i++; else break; }
+    inp.setSelectionRange(i, i);
+  });
+  let focused = false, cx = 0;
+  const caretX = () => {
+    const pos = Math.min(inp.selectionStart ?? chars.length, chars.length), o = field.getBoundingClientRect();
+    if (!chars.length) { const r = (ph || view).getBoundingClientRect(); return r.left - o.left; }
+    return pos ? chars[pos - 1].getBoundingClientRect().right - o.left : chars[0].getBoundingClientRect().left - o.left;
+  };
+  function caretLoop() {
+    if (!focused) return;
+    const s = inp.selectionStart, e = inp.selectionEnd, sel = s !== e;
+    field.classList.toggle("has-sel", sel);
+    chars.forEach((c, k) => c.classList.toggle("sel", sel && k >= s && k < e));
+    cx += (caretX() - cx) * (reduce ? 1 : 0.38);
+    caret.style.transform = `translateX(${cx.toFixed(2)}px)`;
+    requestAnimationFrame(caretLoop);
+  }
+  inp.addEventListener("focus", () => { focused = true; field.classList.add("is-focus"); cx = caretX(); caretLoop(); });
+  inp.addEventListener("blur", () => { focused = false; field.classList.remove("is-focus", "has-sel"); chars.forEach(c => c.classList.remove("sel")); });
+})();
