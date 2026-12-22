@@ -2328,7 +2328,7 @@ initWish();
   if (ft) {
     ft.innerHTML = `
       <h2 class="intro__name">Hi, I’m Akira Uriel.</h2>
-      <p class="intro__lead">I’m a junior designer from Portugal, and I make websites for small businesses. Cafés, shops, studios, the kind of places that need a site that feels like them and actually gets people through the door.</p>
+      <p class="intro__lead">I’m a junior designer from Portugal, and I make websites for whatever you need. A startup with a big idea, the café down the street, a studio just getting going. Big or small, you get a site that feels like you.</p>
       <ul class="room__says">
         <li>I’m two years into my design journey.</li>
         <li>I worked at Boutik Studio.</li>
