@@ -993,3 +993,17 @@ html.park, html.park body { overflow: hidden; height: 100%; }
   color: #fff1d6; text-shadow: 0 0 10px rgba(120, 180, 255, 0.8), 0 0 2px #000; opacity: 0; filter: blur(4px); pointer-events: none;
   transition: opacity 1.6s, filter 1.6s; }
 .park__wish.is-on { opacity: 1; filter: blur(0); }
+
+/* ---------- Phones: the project list is visible under the bouquet ---------- */
+.foot__open { margin: 0 0 14px; }
+.foot__open::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 10px; border-radius: 50%; background: var(--accent); vertical-align: 0.08em; }
+@media (max-width: 760px) {
+  .work__body { display: flex; flex-direction: column; }
+  .bouquet { width: 100%; }
+  .work .rows { order: 2; position: relative; width: 100%; height: auto; margin: 26px 0 0; overflow: visible; clip-path: none; white-space: normal; }
+  .rows.has-active .row:not(.is-active) { opacity: 1; }
+  .row.is-active .row__t { font-variation-settings: "wght" 300, "wdth" 100; translate: none; }
+  .pond__water { transition: opacity 0.5s; }
+  .pond.has-focus .pond__water { opacity: 0.28; } /* the card sits on the water here, so the water steps back */
+  .bouquet .stage, .bq__blurb { display: none; } /* the list does this job here */
+}

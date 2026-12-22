@@ -148,10 +148,10 @@ const stageInfo = $(".stage__info");
 const st = Object.fromEntries($$("[data-stage]").map(el => [el.dataset.stage, el]));
 rows.innerHTML = projects.map((p, i) => `
   <li class="row" style="--i:${i}">
-    <button class="row__btn" data-i="${i}" data-cursor="view" aria-label="${p.title}, ${p.kind}, ${p.year}${p.soon ? ", " + p.soon.toLowerCase() : ""}">
+    <button class="row__btn" data-i="${i}" data-cursor="view" aria-label="${p.title}, ${p.kind}, ${p.real ? "client work" : "concept"}, ${p.year}${p.soon ? ", " + p.soon.toLowerCase() : ""}">
       <span class="row__mask mono"><span>${pad(i + 1)}</span></span>
       <span class="row__mask"><span class="row__t">${p.title}</span></span>
-      <span class="row__mask mono row__d"><span>${p.kind}</span></span>
+      <span class="row__mask mono row__d"><span>${p.kind}, ${p.real ? "client" : "concept"}</span></span>
       <span class="row__mask mono row__y"><span>${p.year}</span></span>
       <span class="row__thumb">${p.poster}</span>
     </button>
@@ -1298,20 +1298,20 @@ async function initBouquet() {
     f.el.append(lift);
     f.num = document.createElement("span");
     f.num.className = "bq__num mono";
-    f.num.textContent = holds ? pad(p + 1) + (projects[p].soon ? " — " + projects[p].soon : "") : "";
+    f.num.textContent = holds ? pad(p + 1) + (wide() ? (projects[p].real ? " — Client" : " — Concept") : "") : "";
     if (holds && fine) f.el.addEventListener("mouseenter", () => setActive(p));
     // with a mouse, hovering previews and a click opens. On touch the first tap previews
     // (a tap also fires a hover, which used to count as the preview and open at once);
     // a second tap on the same flower opens it.
     if (holds) f.el.addEventListener("click", () => {
-      if (fine || bq.armed === p) { bq.armed = -1; openCase(p, rowEls[p].querySelector("button")); }
+      if (fine || !wide() || bq.armed === p) { bq.armed = -1; openCase(p, rowEls[p].querySelector("button")); }
       else { bq.armed = p; setActive(p); }
     });
     bq.el.append(f.el, f.num);
     bq.flowers.push(f);
   });
   bq.el.append(bq.bow);
-  if (!fine) { const hint = $(".bq__note .stage__hint"); if (hint) hint.textContent = "Three flowers hold a project. Tap one to preview, tap again to open."; }
+  if (!fine) { const hint = $(".bq__note .stage__hint"); if (hint) hint.textContent = wide() ? "Three flowers hold a project. Tap one to preview, tap again to open." : "Three flowers hold a project. Tap one, or pick from the list."; }
   // leaving the bouquet puts it back together: nothing selected, nothing dimmed
   if (fine) bq.el.addEventListener("mouseleave", () => { active = -1; rowEls.forEach(r => r.classList.remove("is-active")); markBouquet(); });
   sizeBouquet();
@@ -1757,9 +1757,9 @@ async function initPond() {
     f.ctx = f.canvas.getContext("2d");
     f.bloom.append(f.glow, f.canvas);
     f.el.firstElementChild.append(f.bloom);
-    f.el.addEventListener("mouseenter", () => focusLily(i));
-    f.el.addEventListener("mouseleave", () => focusLily(-1));
-    f.el.addEventListener("focus", () => focusLily(i));
+    f.el.addEventListener("mouseenter", () => fine && focusLily(i));
+    f.el.addEventListener("mouseleave", () => fine && focusLily(-1));
+    f.el.addEventListener("focus", () => (fine || f.el.matches(":focus-visible")) && focusLily(i)); // a tap also focuses, and the click below would undo it
     f.el.addEventListener("blur", () => focusLily(-1));
     f.el.addEventListener("click", () => { if (!fine) focusLily(pond.focus === i ? -1 : i); }); // tap to focus on touch screens
     pond.lilies.push(f);
@@ -2328,7 +2328,7 @@ initWish();
   if (ft) {
     ft.innerHTML = `
       <h2 class="intro__name">Hi, I’m Akira Uriel.</h2>
-      <p class="intro__lead">I’m a junior designer from Portugal, and I make websites for whatever you need. A startup with a big idea, the café down the street, a studio just getting going. Big or small, you get a site that feels like you.</p>
+      <p class="intro__lead">I’m a designer from Portugal, and I make websites for whatever you need. A startup with a big idea, the café down the street, a studio just getting going. Big or small, you get a site that feels like you.</p>
       <ul class="room__says">
         <li>I’m two years into my design journey.</li>
         <li>I worked at Boutik Studio.</li>
