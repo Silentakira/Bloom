@@ -2093,7 +2093,7 @@ addEventListener("resize", () => { fit(); half = 0; if (garden) { measureInk(); 
   const log = $("[data-chat-log]", sec), reply = $("[data-chat-reply]", sec), chipsEl = $("[data-chat-chips]", sec);
   const inp = $("[data-chat-in]", sec), field = $(".chat__field", sec), view = $(".chat__view", sec), caret = $(".chat__caret", sec);
   const label = $("[data-chat-label]", sec), restart = $("[data-chat-restart]", sec);
-  const MAIL = "silencedakira@gmail.com";
+  const MAIL = "hello@akirauriel.art";
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const NOT_SURE = "Not sure yet", NO_NAME = "It doesn’t have a name yet";
 
@@ -2552,7 +2552,7 @@ addEventListener("resize", () => { fit(); half = 0; if (garden) { measureInk(); 
     const biz = val("biz"), feel = val("feel");
     const line = `Hi Akira, I'm ${val("name")} and I run ${val("kind")}${biz ? ` called ${biz}` : ""}. ` +
       `I'd love ${val("need")}${feel ? ` that feels ${feel}` : ""}. You can reach me at ${val("email")}.`;
-    location.href = `mailto:silencedakira@gmail.com?subject=${encodeURIComponent(`Website for ${biz || val("name")}`)}&body=${encodeURIComponent(line + "\n\n")}`;
+    location.href = `mailto:hello@akirauriel.art?subject=${encodeURIComponent(`Website for ${biz || val("name")}`)}&body=${encodeURIComponent(line + "\n\n")}`;
     form.classList.add("is-sent");
     note.textContent = "Your email app should be open now. Hit send there and I’ll reply soon ✿";
     note.classList.add("is-loud");

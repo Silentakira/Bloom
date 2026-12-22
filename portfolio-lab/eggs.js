@@ -133,7 +133,7 @@
   function greet() {
     const first = find("console");
     console.log("%c" + (first ? "hey! you found a secret ✿" : "hi again ✿"), "font: 600 14px system-ui, sans-serif; color:#ff7a4d;");
-    console.log("%cIf you want to make something together: silencedakira@gmail.com", "font: 12px monospace; color:#b9b9b2;");
+    console.log("%cIf you want to make something together: hello@akirauriel.art", "font: 12px monospace; color:#b9b9b2;");
     return () => "✿";
   }
   for (const name of ["hi", "hello", "hey"]) Object.defineProperty(window, name, { configurable: true, get: greet });

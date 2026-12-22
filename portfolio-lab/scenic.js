@@ -2642,7 +2642,7 @@ function buildBoard() {
       <div class="park__board-face park__board-back" role="dialog" aria-label="Say hi">
         <canvas aria-hidden="true"></canvas>
         <div class="park__board-words">
-          <a class="park__board-mail" href="mailto:silencedakira@gmail.com">silencedakira@gmail.com</a>
+          <a class="park__board-mail" href="mailto:hello@akirauriel.art">hello@akirauriel.art</a>
           <span class="park__board-links"><a href="https://www.instagram.com/u.akira_/" target="_blank" rel="noopener">Instagram</a><a href="https://x.com/akira_uriel_" target="_blank" rel="noopener">X (Twitter)</a></span>
         </div>
       </div>
